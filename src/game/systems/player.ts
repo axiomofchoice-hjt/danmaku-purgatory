@@ -135,7 +135,6 @@ function beginBlink(
   }
   player.lastMoveX = player.dashDirX;
   player.lastMoveY = player.dashDirY;
-  player.invuln = Math.max(player.invuln, blink.invuln);
   player.blinkFlash = 1;
 
   world.dashRing.x = fromX;

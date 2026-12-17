@@ -57,8 +57,6 @@ export interface ArmorSpec {
     distance: number;
     /** Cooldown after landing, in seconds. */
     cooldown: number;
-    /** Brief invulnerability while landing, in seconds. */
-    invuln: number;
   };
 }
 
@@ -136,7 +134,6 @@ export const ARMORS: Record<ArmorId, ArmorSpec> = {
     blink: {
       distance: 150,
       cooldown: 0.4,
-      invuln: 0.2,
     },
   },
 };
