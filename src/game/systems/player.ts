@@ -20,7 +20,7 @@ import { clamp, rand } from '../core/math';
 import type { GameWorld } from '../core/world';
 import { isArenaMode } from '../types';
 import type { WeaponId } from '../types';
-import { armorOf } from '../armors';
+import { armorOf, type ArmorSpec } from '../armors';
 import { moduleDoubleShot, moduleRangeBonus } from '../modules';
 import { WEAPON_CAP, WEAPONS } from '../weapons';
 import { updateArmor } from './armor';
@@ -74,6 +74,12 @@ export function beginDodge(world: GameWorld) {
     player.dashDirY = player.lastMoveY;
   }
 
+  const blink = armorOf(player.armor).blink;
+  if (blink) {
+    beginBlink(world, player, blink);
+    return;
+  }
+
   player.dashTime = DASH_TIME;
   // i-frames cover the whole slide, which is now longer than the old 0.3s.
   player.invuln = Math.max(player.invuln, DASH_TIME + 0.05);
@@ -95,6 +101,66 @@ export function beginDodge(world: GameWorld) {
     210,
     0.4,
   );
+  emitHud(world, true);
+}
+
+/**
+ * Blink armor: the dodge slide becomes an instant teleport. The direction is
+ * already locked into dashDir by beginDodge, so this only has to move the
+ * hull, stop at dungeon walls, and hand off to the same post-dodge rules
+ * (cooldown, double-shot window, missile salvo).
+ */
+function beginBlink(
+  world: GameWorld,
+  player: Player,
+  blink: NonNullable<ArmorSpec['blink']>,
+) {
+  const fromX = player.x;
+  const fromY = player.y;
+  const dx = player.dashDirX * blink.distance;
+  const dy = player.dashDirY * blink.distance;
+  if (isArenaMode(world.mode)) {
+    const bounds = roomBounds(world);
+    player.x = clamp(player.x + dx, bounds.left + 24, bounds.right - 24);
+    player.y = clamp(player.y + dy, bounds.top + 24, bounds.bottom - 24);
+  } else {
+    // Sweep the jump so a short blink can never carry the hull through a
+    // solid wall; an open doorway is still a legal path.
+    const walls = roomWallRects(world);
+    const hit = sweepWalls(player.x, player.y, player.radius, dx, dy, walls);
+    const t = hit ? hit.t : 1;
+    player.x += dx * t;
+    player.y += dy * t;
+    finishRoomTransition(world);
+  }
+  player.lastMoveX = player.dashDirX;
+  player.lastMoveY = player.dashDirY;
+  player.invuln = Math.max(player.invuln, blink.invuln);
+  player.blinkFlash = 1;
+
+  world.dashRing.x = fromX;
+  world.dashRing.y = fromY;
+  world.dashRing.life = world.dashRing.maxLife;
+  const spanX = player.x - fromX;
+  const spanY = player.y - fromY;
+  for (const t of [0, 0.45]) {
+    world.ghosts.push({
+      x: fromX + spanX * t,
+      y: fromY + spanY * t,
+      angle: player.angle,
+      dirX: player.dashDirX,
+      dirY: player.dashDirY,
+      life: 0.24,
+      maxLife: 0.24,
+    });
+  }
+
+  finishDodge(world, player);
+  const color = armorOf(player.armor).color;
+  shakeFor(world, 'medium');
+  world.sfx.play('dash');
+  spawnBurst(world, fromX, fromY, color, 12, 180, 0.35);
+  spawnBurst(world, player.x, player.y, color, 10, 160, 0.3);
   emitHud(world, true);
 }
 
@@ -495,6 +561,7 @@ export function updatePlayer(world: GameWorld, dt: number) {
     );
   }
   player.dodgeShotWindow = Math.max(0, player.dodgeShotWindow - dt);
+  player.blinkFlash = Math.max(0, player.blinkFlash - dt * 6);
   player.activeCooldown = Math.max(0, player.activeCooldown - dt);
   updatePendingDoubleShot(world, player, dt);
   player.invuln = Math.max(0, player.invuln - dt);
@@ -542,29 +609,34 @@ function updateShield(player: Player, dt: number) {
 }
 
 /**
+ * What happens once a dodge (or a blink) has landed: its cooldown starts, and
+ * the dodge modules arm their windows / salvo. For a slide this runs on the
+ * frame the dash timer reaches zero; a blink calls it immediately.
+ */
+function finishDodge(world: GameWorld, player: Player) {
+  const blink = armorOf(player.armor).blink;
+  world.dodgeCooldown = blink ? blink.cooldown : DODGE_COOLDOWN;
+  const doubleShot = moduleDoubleShot(player.modules);
+  if (doubleShot) player.dodgeShotWindow = doubleShot.window;
+  // The missile salvo leaves from the landing point, after the i-frames stop.
+  launchDodgeMissiles(world);
+  if (world.dashTrail.life === 0) {
+    world.dashTrail.x1 = world.dashRing.x;
+    world.dashTrail.y1 = world.dashRing.y;
+    world.dashTrail.x2 = player.x;
+    world.dashTrail.y2 = player.y;
+    world.dashTrail.life = world.dashTrail.maxLife;
+  }
+}
+
+/**
  * The dash locks the launch direction, even if the stick is released mid-slide.
  * The last partial frame is scaled so the slide covers exactly DASH_DISTANCE.
  */
 function updateDash(world: GameWorld, player: Player, dt: number) {
   const dashStep = Math.min(dt, player.dashTime);
   player.dashTime = Math.max(0, player.dashTime - dt);
-  if (player.dashTime === 0) {
-    // The cooldown (and its HUD sweep) only starts once the slide is over,
-    // so the button reads as ready during the dash itself.
-    world.dodgeCooldown = DODGE_COOLDOWN;
-    const doubleShot = moduleDoubleShot(player.modules);
-    if (doubleShot) player.dodgeShotWindow = doubleShot.window;
-    // The missile salvo leaves from the point the slide ended, after the
-    // i-frames stop, so the launch never hides under the dash itself.
-    launchDodgeMissiles(world);
-    if (world.dashTrail.life === 0) {
-      world.dashTrail.x1 = world.dashRing.x;
-      world.dashTrail.y1 = world.dashRing.y;
-      world.dashTrail.x2 = player.x;
-      world.dashTrail.y2 = player.y;
-      world.dashTrail.life = world.dashTrail.maxLife;
-    }
-  }
+  if (player.dashTime === 0) finishDodge(world, player);
   const stepScale = dt > 0 ? dashStep / dt : 0;
   player.vx = player.dashDirX * DASH_SPEED * stepScale;
   player.vy = player.dashDirY * DASH_SPEED * stepScale;

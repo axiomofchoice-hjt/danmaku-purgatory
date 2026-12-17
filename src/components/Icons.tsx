@@ -153,6 +153,21 @@ export function DashIcon() {
   );
 }
 
+export function BlinkIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        d="M12 2.8 14.4 9.6 21.2 12l-6.8 2.4L12 21.2 9.6 14.4 2.8 12l6.8-2.4L12 2.8Z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+      <circle cx="12" cy="12" r="2" fill="currentColor" />
+    </svg>
+  );
+}
+
 export function TouchIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">

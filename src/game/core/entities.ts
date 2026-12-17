@@ -84,6 +84,8 @@ export interface Player {
   dashTime: number;
   dashDirX: number;
   dashDirY: number;
+  /** 0..1 arrival flash left by the blink armor; decays over a few frames. */
+  blinkFlash: number;
   weapon: WeaponId;
   dead: boolean;
 }

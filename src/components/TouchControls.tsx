@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { ActiveModuleSpec } from '../game/activeModules';
-import type { WeaponId } from '../game/types';
+import { ARMORS } from '../game/armors';
+import type { ArmorId, WeaponId } from '../game/types';
 import { WEAPONS } from '../game/weapons';
-import { BombIcon, DashIcon, RepairIcon, SwapIcon } from './Icons';
+import { BlinkIcon, BombIcon, DashIcon, RepairIcon, SwapIcon } from './Icons';
 
 interface TouchControlsProps {
   onMove: (x: number, y: number) => void;
@@ -10,6 +11,7 @@ interface TouchControlsProps {
   onCycleWeapon: () => void;
   onDodge: () => void;
   weapon: WeaponId;
+  armor: ArmorId;
   dodgeCooldown: number;
   interact: { action: 'take' | 'buy' | 'enter'; label: string } | null;
   /** Active module in the slot, or null when it is empty. */
@@ -31,6 +33,7 @@ export function TouchControls({
   onCycleWeapon,
   onDodge,
   weapon,
+  armor,
   dodgeCooldown,
   interact,
   activeModule,
@@ -39,6 +42,9 @@ export function TouchControls({
   onUseActiveModule,
 }: TouchControlsProps) {
   const weaponSpec = WEAPONS[weapon];
+  const blinkArmor = ARMORS[armor].blink !== undefined;
+  const dodgeLabel = blinkArmor ? '闪烁' : '闪避';
+  const dodgeHint = blinkArmor ? '沿移动方向瞬移' : '沿移动方向冲刺';
   const interactLabel = interact
     ? interact.action === 'buy'
       ? '购买'
@@ -239,8 +245,8 @@ export function TouchControls({
           tabIndex={-1}
           className={`ability-button ability-dodge ${dodgeCooldown > 0 ? 'is-cooling' : ''}`}
           style={{ '--cool': `${dodgeCooldown * 100}%` } as CSSProperties}
-          aria-label="闪避：沿移动方向冲刺"
-          title="闪避：沿移动方向冲刺"
+          aria-label={`${dodgeLabel}：${dodgeHint}`}
+          title={`${dodgeLabel}：${dodgeHint}`}
           onPointerDown={(event) => {
             event.preventDefault();
             if (dodgeCooldown > 0) return;
@@ -249,9 +255,9 @@ export function TouchControls({
           onContextMenu={(event) => event.preventDefault()}
         >
           <span className="ability-icon">
-            <DashIcon />
+            {blinkArmor ? <BlinkIcon /> : <DashIcon />}
           </span>
-          <span className="ability-label">闪避</span>
+          <span className="ability-label">{dodgeLabel}</span>
           <span className="ability-cool" aria-hidden="true" />
         </button>
       </div>

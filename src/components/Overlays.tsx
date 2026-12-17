@@ -186,9 +186,9 @@ export function StartScreen({
                 <em>按住连射</em>
               </div>
               <div className="control-row">
-                <span>闪避</span>
+                <span>闪避 / 闪烁</span>
                 <kbd className="key-wide">L</kbd>
-                <em>朝移动方向冲刺</em>
+                <em>朝移动方向冲刺 / 瞬移</em>
               </div>
               <div className="control-row">
                 <span>换武器</span>
@@ -249,7 +249,7 @@ export function StartScreen({
                 <em>回满血，显示剩余次数</em>
               </div>
               <div className="control-row">
-                <span>闪避</span>
+                <span>闪避 / 闪烁</span>
                 <span className="virtual-key">右侧按钮</span>
                 <em>沿移动方向</em>
               </div>
@@ -265,7 +265,7 @@ export function StartScreen({
 
         <footer className="menu-footer">
           <span>SECTOR 07 · SIGNAL LOST</span>
-          <span>WASD 移动 &nbsp;·&nbsp; J 开火 &nbsp;·&nbsp; L 闪避 &nbsp;·&nbsp; I 主动模块 &nbsp;·&nbsp; TAB 换武器 &nbsp;·&nbsp; F1 清空 &nbsp;·&nbsp; F2 局内装备 &nbsp;·&nbsp; T 测试房 &nbsp;·&nbsp; B BOSS 房</span>
+          <span>WASD 移动 &nbsp;·&nbsp; J 开火 &nbsp;·&nbsp; L 闪避 / 闪烁 &nbsp;·&nbsp; I 主动模块 &nbsp;·&nbsp; TAB 换武器 &nbsp;·&nbsp; F1 清空 &nbsp;·&nbsp; F2 局内装备 &nbsp;·&nbsp; T 测试房 &nbsp;·&nbsp; B BOSS 房</span>
         </footer>
       </main>
     </div>

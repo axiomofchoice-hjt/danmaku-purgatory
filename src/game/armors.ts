@@ -47,6 +47,19 @@ export interface ArmorSpec {
     /** Share of the overflow that becomes extra max HP (0..1). */
     ratio: number;
   };
+  /**
+   * Blink: replaces the dodge slide with an instant short-range teleport.
+   * The direction still follows movement, and the cooldown starts the moment
+   * the hull lands instead of after a slide.
+   */
+  blink?: {
+    /** Teleport distance in world px. */
+    distance: number;
+    /** Cooldown after landing, in seconds. */
+    cooldown: number;
+    /** Brief invulnerability while landing, in seconds. */
+    invuln: number;
+  };
 }
 
 /**
@@ -110,9 +123,31 @@ export const ARMORS: Record<ArmorId, ArmorSpec> = {
       ratio: 0.5,
     },
   },
+  // No shield pool: the dodge slide becomes an instant short-range teleport
+  // with a shorter cooldown. It trades the shield for repositioning.
+  blink: {
+    id: 'blink',
+    name: '闪烁装甲',
+    tag: 'BLINK',
+    color: '#ffe07a',
+    shield: 0,
+    regenDelay: 0,
+    regenRate: 0,
+    blink: {
+      distance: 150,
+      cooldown: 0.4,
+      invuln: 0.2,
+    },
+  },
 };
 
-export const ALL_ARMORS: ArmorId[] = ['shield', 'guard', 'slowfield', 'overheal'];
+export const ALL_ARMORS: ArmorId[] = [
+  'shield',
+  'guard',
+  'slowfield',
+  'overheal',
+  'blink',
+];
 
 /** What a dungeon run wears. There is no armor cycle: one slot, one pick. */
 export const DUNGEON_ARMOR: ArmorId = 'shield';

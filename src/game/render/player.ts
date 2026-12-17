@@ -189,6 +189,7 @@ export function drawPlayer(world: GameWorld) {
   drawSlowField(world, player);
   drawOverhealHalo(world, player);
   if (player.dashTime > 0) drawDashWake(world, player);
+  if (player.blinkFlash > 0) drawBlinkFlash(world, player);
 
   if (player.invuln > 0) {
     ctx.strokeStyle = withAlpha(PLAYER_COLOR, 0.45);
@@ -306,6 +307,36 @@ function drawOverhealHalo(world: GameWorld, player: Player) {
     ctx.lineTo(x + 3.2, y);
     ctx.moveTo(x, y - 3.2);
     ctx.lineTo(x, y + 3.2);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+/**
+ * Blink arrival flash: a bright ring and four-point glint that fade within a
+ * few frames, so an instant jump still reads as an event instead of a pop.
+ */
+function drawBlinkFlash(world: GameWorld, player: Player) {
+  const ctx = world.ctx;
+  const armor = armorOf(player.armor);
+  const t = clamp(player.blinkFlash, 0, 1);
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.strokeStyle = withAlpha(armor.color, 0.75 * t);
+  ctx.lineWidth = 1.5 + 2.5 * t;
+  ctx.beginPath();
+  ctx.arc(0, 0, 22 + (1 - t) * 28, 0, TAU);
+  ctx.stroke();
+
+  ctx.strokeStyle = withAlpha('#ffffff', 0.6 * t);
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  for (let i = 0; i < 4; i++) {
+    const angle = (TAU * i) / 4 + Math.PI / 4;
+    const inner = 12;
+    const outer = 40 + (1 - t) * 18;
+    ctx.moveTo(Math.cos(angle) * inner, Math.sin(angle) * inner);
+    ctx.lineTo(Math.cos(angle) * outer, Math.sin(angle) * outer);
   }
   ctx.stroke();
   ctx.restore();
@@ -513,8 +544,8 @@ function drawPlayerHull(world: GameWorld, player: Player, pulse: number) {
   ctx.fill();
   ctx.stroke();
 
-  // Hull (white-hot while dodging)
-  const dashing = player.dashTime > 0;
+  // Hull (white-hot while dodging or landing from a blink)
+  const dashing = player.dashTime > 0 || player.blinkFlash > 0;
   ctx.fillStyle = '#071722';
   ctx.strokeStyle = dashing ? '#f2ffff' : PLAYER_COLOR;
   ctx.lineWidth = dashing ? 3 : 2.5;

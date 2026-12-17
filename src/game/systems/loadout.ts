@@ -2,6 +2,7 @@
 
 import { ACTIVE_MODULES } from '../activeModules';
 import { armorOf } from '../armors';
+import { DODGE_COOLDOWN } from '../core/config';
 import type { GameWorld } from '../core/world';
 import { ALL_MODULES, baseEffectLevel, moduleEscort, modulePhantom } from '../modules';
 import type { ModuleId, RunLoadout } from '../types';
@@ -82,6 +83,12 @@ export function applyLoadout(world: GameWorld, loadout: RunLoadout) {
     player.shieldFlash = 0;
     player.guardUp = false;
     player.fieldCount = 0;
+    player.blinkFlash = 0;
+    // A cooldown left over from the old armor never outlasts the new one's.
+    world.dodgeCooldown = Math.min(
+      world.dodgeCooldown,
+      armor.blink?.cooldown ?? DODGE_COOLDOWN,
+    );
   }
 
   const modules = ALL_MODULES.filter((id) => loadout.modules.includes(id));

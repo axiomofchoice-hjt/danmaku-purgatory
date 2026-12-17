@@ -45,7 +45,7 @@ export type WeaponId =
   | 'minefield';
 
 /** Armor slot. The player carries exactly one of these at a time. */
-export type ArmorId = 'shield' | 'guard' | 'slowfield' | 'overheal';
+export type ArmorId = 'shield' | 'guard' | 'slowfield' | 'overheal' | 'blink';
 
 /** Active module slot. At most one can be carried, and it grants a button. */
 export type ActiveModuleId = 'repair' | 'carpet';

@@ -1,5 +1,6 @@
 /** Builds the HUD snapshot for React. */
 
+import { armorOf } from '../armors';
 import { DODGE_COOLDOWN } from '../core/config';
 import { roomKindAt } from '../core/dungeon';
 import { clamp } from '../core/math';
@@ -84,7 +85,12 @@ export function emitHud(world: GameWorld, force = false) {
     shopRoom: world.shopRoom,
     shopRemaining: world.shopStock.filter((item) => !item.sold).length,
     muted: world.sfx.muted,
-    dodgeCooldown: clamp(world.dodgeCooldown / DODGE_COOLDOWN, 0, 1),
+    dodgeCooldown: clamp(
+      world.dodgeCooldown /
+        (armorOf(world.player.armor).blink?.cooldown ?? DODGE_COOLDOWN),
+      0,
+      1,
+    ),
     bossHp,
     bossMaxHp: boss?.maxHp ?? 0,
     bossPhase: boss && boss.hp <= boss.maxHp * 0.5 ? 2 : 1,

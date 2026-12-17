@@ -210,7 +210,7 @@ export const MODULES: Record<ModuleId, ModuleSpec> = {
     name: '闪避双发模块',
     tag: 'DASH',
     color: '#c8a2ff',
-    description: `暴击等级 +1，闪避动作结束后 ${DOUBLE_SHOT_WINDOW} 秒内首次开火追加一次攻击（间隔 ${DOUBLE_SHOT_INTERVAL} 秒；武器冷却低于 ${DOUBLE_SHOT_MIN_COOLDOWN} 秒时无效）`,
+    description: `暴击等级 +1，闪避 / 闪烁动作结束后 ${DOUBLE_SHOT_WINDOW} 秒内首次开火追加一次攻击（间隔 ${DOUBLE_SHOT_INTERVAL} 秒；武器冷却低于 ${DOUBLE_SHOT_MIN_COOLDOWN} 秒时无效）`,
     critLevel: 1,
     critDamage: 0,
     doubleShot: {
@@ -224,7 +224,7 @@ export const MODULES: Record<ModuleId, ModuleSpec> = {
     name: '闪避飞弹模块',
     tag: 'SALVO',
     color: MISSILE_COLOR,
-    description: `特效等级 +1；闪避结束后发射 ${MISSILE_COUNT} 枚初始角度均匀的追踪飞弹，尽量平均分散到多个敌人；每枚只锁定一个目标且不换目标，造成 ${MISSILE_DAMAGE} 点固定伤害，命中时 100% 触发当前武器的特效`,
+    description: `特效等级 +1；闪避 / 闪烁结束后发射 ${MISSILE_COUNT} 枚初始角度均匀的追踪飞弹，尽量平均分散到多个敌人；每枚只锁定一个目标且不换目标，造成 ${MISSILE_DAMAGE} 点固定伤害，命中时 100% 触发当前武器的特效`,
     critDamage: 0,
     effectLevel: 1,
     missiles: {

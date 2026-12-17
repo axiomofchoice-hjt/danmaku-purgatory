@@ -768,6 +768,7 @@ export default function App() {
           onCycleWeapon={cycleWeapon}
           onDodge={handleTouchDodge}
           weapon={hud.weapon}
+          armor={hud.armor}
           dodgeCooldown={hud.dodgeCooldown}
           interact={hud.interact}
           activeModule={

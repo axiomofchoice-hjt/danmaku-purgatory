@@ -102,6 +102,7 @@ function createPlayer(world: GameWorld): Player {
     dashTime: 0,
     dashDirX: 0,
     dashDirY: 0,
+    blinkFlash: 0,
     weapon: arena ? (world.weaponPool[0] ?? 'pulse') : 'pulse',
     dead: false,
   };

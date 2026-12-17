@@ -14,7 +14,7 @@
 | 游戏设计 | [武器](game-design/weapons.md) | 双武器槽、副武器浮游炮、24 把主武器数据与机制 |
 | 游戏设计 | [敌人与 BOSS](game-design/enemies.md) | 10 种杂兵、行为循环、出场节奏、压制核心 |
 | 游戏设计 | [地牢与流程](game-design/dungeon.md) | 7×3 地图、房间、清房奖励、商店、楼层、测试房、BOSS 房 |
-| 游戏设计 | [装甲与模块](game-design/builds.md) | 4 件装甲、9 个模块、配装思路与限制 |
+| 游戏设计 | [装甲与模块](game-design/builds.md) | 5 件装甲、9 个模块、配装思路与限制 |
 | UI 设计 | [总览与原则](ui-design/README.md) | UI 目标、信息层级、界面清单、状态矩阵 |
 | UI 设计 | [布局与层级](ui-design/layout.md) | 画布、HUD、触摸层、弹层的 z-index 与安全区 |
 | UI 设计 | [战斗 HUD](ui-design/hud.md) | 左中右三栏、每条信息、小地图、BOSS 血条、状态颜色 |
@@ -38,7 +38,7 @@
 
 | 主题 | 主文件 |
 | --- | --- |
-| 玩家、闪避、瞄准、武器槽 | `src/game/systems/player.ts` |
+| 玩家、闪避 / 闪烁、瞄准、武器槽 | `src/game/systems/player.ts` |
 | 武器数值与特性 | `src/game/weapons.ts` |
 | 装甲 | `src/game/armors.ts` |
 | 模块与暴击 | `src/game/modules.ts` |

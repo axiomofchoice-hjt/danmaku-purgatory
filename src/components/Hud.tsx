@@ -60,12 +60,14 @@ export function Hud({ hud, onPause, onMute }: HudProps) {
     doubleShot && dodgeEligible && hud.dodgeWindow > 0
       ? ` · 连击 ${hud.dodgeWindow.toFixed(1)}s`
       : '';
-  // Guard, field and overflow armors have no shield bar; their HUD line
-  // reports what they are doing instead (guard up, slowed shots, banked HP).
+  // Guard, field, blink and overflow armors have no shield bar; their HUD
+  // line reports what they are doing instead (guard up, slowed shots, blink
+  // readiness, banked HP).
   const showArmorLine =
     armor.guard !== undefined ||
     armor.field !== undefined ||
-    armor.overheal !== undefined;
+    armor.overheal !== undefined ||
+    armor.blink !== undefined;
   const armorStatus = armor.guard
     ? hud.guardUp
       ? '举盾'
@@ -74,9 +76,13 @@ export function Hud({ hud, onPause, onMute }: HudProps) {
       ? hud.slowCount > 0
         ? `${hud.slowCount} 发减速`
         : '待机'
-      : hud.maxHpBonus > 0
-        ? `MAX +${hud.maxHpBonus}`
-        : '待机';
+      : armor.blink
+        ? hud.dodgeCooldown > 0
+          ? '冷却中'
+          : '就绪'
+        : hud.maxHpBonus > 0
+          ? `MAX +${hud.maxHpBonus}`
+          : '待机';
   const multiplier = 1 + Math.min(20, Math.max(0, hud.combo - 1)) * 0.1;
   const isTest = hud.mode === 'test';
   const isBoss = hud.mode === 'boss';
