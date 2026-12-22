@@ -7,13 +7,21 @@ import { clamp } from '../core/math';
 import type { GameWorld } from '../core/world';
 import type { EnemyKind, HudSnapshot, TestEnemyKind } from '../types';
 import { countCleared, portalUnlocked } from './world';
-import { critChanceWithPity, critStats, effectChanceAtLevel } from '../modules';
+import {
+  critEffectBonus,
+  effectChanceAtLevel,
+  effectChanceWithPity,
+} from '../modules';
 import { WEAPONS } from '../weapons';
 
 // ------------------------------------------------------------------ helpers
 export function emitHud(world: GameWorld, force = false) {
   if (!force && world.hudTimer > 0) return;
-  const crit = critStats(WEAPONS[world.player.weapon], world.player.modules);
+  const weapon = WEAPONS[world.player.weapon];
+  const effectChance = effectChanceAtLevel(
+    weapon.effectChance,
+    world.player.effectLevel,
+  );
   const boss = world.boss;
   const bossHp = boss ? Math.max(0, Math.ceil(boss.hp)) : 0;
   // Test-room roster: one pass over the live enemies, then read the counts in
@@ -54,14 +62,10 @@ export function emitHud(world: GameWorld, force = false) {
       const other = world.player.weaponSlot === 0 ? 1 : 0;
       return pool[other] ?? null;
     })(),
-    critChance: critChanceWithPity(crit.chance, world.player.critBank),
-    critLevel: crit.level,
-    critMult: 1 + crit.bonus,
+    effectType: weapon.effectType,
+    critMult: 1 + critEffectBonus(world.player.modules),
     effectLevel: world.player.effectLevel,
-    effectChance: effectChanceAtLevel(
-      WEAPONS[world.player.weapon].effectChance,
-      world.player.effectLevel,
-    ),
+    effectChance: effectChanceWithPity(effectChance, world.player.effectBank),
     dodgeWindow: world.player.dodgeShotWindow,
     guardUp: world.player.guardUp,
     slowCount: world.player.fieldCount,

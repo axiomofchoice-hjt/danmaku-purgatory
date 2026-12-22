@@ -47,6 +47,9 @@ export type WeaponId =
 /** Armor slot. The player carries exactly one of these at a time. */
 export type ArmorId = 'shield' | 'guard' | 'slowfield' | 'overheal' | 'blink';
 
+/** A weapon's single proc kind: 暴击特效 or 溅射特效. */
+export type WeaponEffectType = 'crit' | 'splash';
+
 /** Active module slot. At most one can be carried, and it grants a button. */
 export type ActiveModuleId = 'repair' | 'carpet';
 
@@ -140,15 +143,13 @@ export interface HudSnapshot {
   offhand: WeaponId | null;
   /** Interaction the fire key offers right now (gun, shop item or portal). */
   interact: { action: 'take' | 'buy' | 'enter'; label: string } | null;
-  /** Current crit chance as a 0..1 fraction (weapon rate x crit level). */
-  critChance: number;
-  /** Crit level: 1 by default, +1 per crit-type module. */
-  critLevel: number;
-  /** Crit damage multiplier (2 means a crit deals 200%). */
+  /** Which effect the held gun triggers: 暴击特效 or 溅射特效. */
+  effectType: WeaponEffectType;
+  /** 暴击特效 damage multiplier (2 means it deals 200%). */
   critMult: number;
-  /** Effect level: base 1 + effect-type module bonuses + copied-effect levels. */
+  /** Effect level: currently base 1; the multiplier stays for future content. */
   effectLevel: number;
-  /** Actual weapon-effect trigger chance for the held gun (rate x level). */
+  /** Current weapon-effect trigger chance for the held gun (rate x level + pity). */
   effectChance: number;
   /** Remaining dodge double-shot window, in seconds. */
   dodgeWindow: number;
@@ -222,8 +223,7 @@ export const INITIAL_HUD: HudSnapshot = {
   activeModule: null,
   activeCharges: 0,
   activeCooldown: 0,
-  critChance: 0.1,
-  critLevel: 1,
+  effectType: 'crit',
   critMult: 2,
   effectLevel: 1,
   effectChance: 0.1,

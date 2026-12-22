@@ -322,7 +322,7 @@ function updateDroneBarrage(
 /**
  * Fire the off-hand weapon exactly like the main hand: the same `fireWeapon`
  * dispatcher, from the drone's position, with its own locked target. The round
- * names this gun so crit and every roll use its rate plus the player's
+ * names this gun so its effect and every roll use its rate plus the player's
  * modules; the 2s/6s cycle is the only off-hand-only rule left. That covers
  * bubbles, homing bolts, darts, bouncing rings, splits, summons, shock shells,
  * mines, beams, chains, rams, the flamer cone, the bomber and the storm dart.

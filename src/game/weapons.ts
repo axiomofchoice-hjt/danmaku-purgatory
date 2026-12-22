@@ -1,4 +1,4 @@
-import type { WeaponId } from './types';
+import type { WeaponEffectType, WeaponId } from './types';
 
 /**
  * Sentry turrets dropped by the hive gun. One turret per three hits on the
@@ -58,13 +58,14 @@ export interface WeaponSpec {
   tag: string;
   color: string;
   damage: number;
-  /** Crit chance at level 1; slow, heavy guns roll higher than fast ones. */
-  critRate: number;
   /**
-   * Chance per bullet hit to trigger the weapon's default effect (a circular
-   * burst). High-crit guns get 0: crit and procs are alternative builds.
+   * Level-1 chance that a hit triggers this weapon's single effect. Each gun
+   * keeps whichever of its old crit and effect-A chances was higher (ties
+   * keep crit).
    */
   effectChance: number;
+  /** The effect that triggers: 暴击特效 (extra damage) or 溅射特效 (burst). */
+  effectType: WeaponEffectType;
   cooldown: number;
   speed: number;
   radius: number;
@@ -369,9 +370,9 @@ export const DUNGEON_LOADOUT: WeaponId[] = ['pulse', 'twinpulse'];
  */
 export const WEAPON_CAP = 2;
 
-/** Effect A: a circular burst at the hit point. */
-export const WEAPON_EFFECT_RADIUS = 80;
-export const WEAPON_EFFECT_DAMAGE = 5;
+/** 溅射特效: a circular burst at the hit point. */
+export const SPLASH_EFFECT_RADIUS = 80;
+export const SPLASH_EFFECT_DAMAGE = 5;
 
 export const WEAPONS: Record<WeaponId, WeaponSpec> = {
   pulse: {
@@ -380,8 +381,8 @@ export const WEAPONS: Record<WeaponId, WeaponSpec> = {
     tag: 'PULSE',
     color: '#5ff6ff',
     damage: 10,
-    critRate: 0.1,
     effectChance: 0.1,
+    effectType: 'crit',
     cooldown: 0.25,
     speed: 1080,
     radius: 4,
@@ -400,8 +401,8 @@ export const WEAPONS: Record<WeaponId, WeaponSpec> = {
     tag: 'TWIN',
     color: '#5ff6ff',
     damage: 10,
-    critRate: 0.1,
     effectChance: 0.1,
+    effectType: 'crit',
     cooldown: 0.25,
     speed: 1080,
     radius: 4,
@@ -415,15 +416,15 @@ export const WEAPONS: Record<WeaponId, WeaponSpec> = {
   },
   // Cube gun: a steady, square-round single shot that rebounds once off the
   // room wall. Every fifth trigger fans out into seven evenly spaced rounds;
-  // it never crits and never procs a weapon effect.
+  // its effect rate is 0, so it never triggers an effect.
   cube: {
     id: 'cube',
     name: '方块枪',
     tag: 'CUBE',
     color: '#ffd166',
     damage: 12,
-    critRate: 0,
     effectChance: 0,
+    effectType: 'crit',
     cooldown: 1 / 3,
     speed: 1000,
     radius: 5,
@@ -442,8 +443,8 @@ export const WEAPONS: Record<WeaponId, WeaponSpec> = {
     tag: 'SMG',
     color: '#b6ff5f',
     damage: 4,
-    critRate: 0,
     effectChance: 0.1,
+    effectType: 'splash',
     cooldown: 0.1,
     speed: 1200,
     radius: 3,
@@ -454,15 +455,15 @@ export const WEAPONS: Record<WeaponId, WeaponSpec> = {
     droneStandoff: 200,
   },
   // Gatling: the fastest gun, trading per-shot damage for a 16 shots/s stream.
-  // It never crits; a 10% weapon effect is its only on-hit trigger.
+  // Its 10% effect is a splash burst.
   gatling: {
     id: 'gatling',
     name: '加特林',
     tag: 'GATLING',
     color: '#ffb000',
     damage: 3,
-    critRate: 0,
     effectChance: 0.1,
+    effectType: 'splash',
     cooldown: 1 / 16,
     speed: 1200,
     radius: 3,
@@ -478,8 +479,8 @@ export const WEAPONS: Record<WeaponId, WeaponSpec> = {
     tag: 'SHOTGUN',
     color: '#ff9f43',
     damage: 2.2,
-    critRate: 0.07,
     effectChance: 0.13,
+    effectType: 'splash',
     cooldown: 0.5,
     speed: 950,
     radius: 4,
@@ -496,8 +497,8 @@ export const WEAPONS: Record<WeaponId, WeaponSpec> = {
     tag: 'RAIL',
     color: '#ff5fd2',
     damage: 24,
-    critRate: 0.24,
-    effectChance: 0,
+    effectChance: 0.24,
+    effectType: 'crit',
     cooldown: 0.8,
     speed: 1900,
     radius: 5,
@@ -516,8 +517,8 @@ export const WEAPONS: Record<WeaponId, WeaponSpec> = {
     tag: 'SEEKER',
     color: '#b28dff',
     damage: 8,
-    critRate: 0.15,
-    effectChance: 0.05,
+    effectChance: 0.15,
+    effectType: 'crit',
     cooldown: 0.5,
     speed: 1500,
     radius: 4.5,
@@ -541,8 +542,8 @@ export const WEAPONS: Record<WeaponId, WeaponSpec> = {
     tag: 'PLASMA',
     color: '#ffb347',
     damage: 0.9,
-    critRate: 0.04,
     effectChance: 0.16,
+    effectType: 'splash',
     cooldown: 0,
     speed: 0,
     radius: 0,
@@ -562,8 +563,8 @@ export const WEAPONS: Record<WeaponId, WeaponSpec> = {
     tag: 'ARC',
     color: '#8fd8ff',
     damage: 8,
-    critRate: 0.16,
-    effectChance: 0.04,
+    effectChance: 0.16,
+    effectType: 'crit',
     cooldown: 0.55,
     speed: 0,
     radius: 0,
@@ -583,8 +584,8 @@ export const WEAPONS: Record<WeaponId, WeaponSpec> = {
     tag: 'STORM',
     color: '#7dffd4',
     damage: 5,
-    critRate: 0.24,
-    effectChance: 0,
+    effectChance: 0.24,
+    effectType: 'crit',
     cooldown: 1,
     speed: 0,
     radius: 0,
@@ -608,8 +609,8 @@ export const WEAPONS: Record<WeaponId, WeaponSpec> = {
     tag: 'LASER',
     color: '#ff5c8a',
     damage: 10,
-    critRate: 0.2,
-    effectChance: 0,
+    effectChance: 0.2,
+    effectType: 'crit',
     cooldown: 0.75,
     speed: 0,
     radius: 0,
@@ -634,8 +635,8 @@ export const WEAPONS: Record<WeaponId, WeaponSpec> = {
     tag: 'CAROM',
     color: '#7fb2ff',
     damage: 2,
-    critRate: 0.14,
-    effectChance: 0.06,
+    effectChance: 0.14,
+    effectType: 'crit',
     cooldown: 0.4,
     speed: 900,
     radius: 4,
@@ -656,8 +657,8 @@ export const WEAPONS: Record<WeaponId, WeaponSpec> = {
     tag: 'ORBIT',
     color: '#c9a2ff',
     damage: 6,
-    critRate: 0.1,
     effectChance: 0.1,
+    effectType: 'crit',
     cooldown: 0,
     speed: 0,
     radius: 0,
@@ -687,8 +688,8 @@ export const WEAPONS: Record<WeaponId, WeaponSpec> = {
     tag: 'FISSION',
     color: '#ff6b4a',
     damage: 10,
-    critRate: 0.17,
-    effectChance: 0.03,
+    effectChance: 0.17,
+    effectType: 'crit',
     cooldown: 0.6,
     speed: 980,
     radius: 6,
@@ -713,8 +714,8 @@ export const WEAPONS: Record<WeaponId, WeaponSpec> = {
     tag: 'HIVE',
     color: '#ffc94d',
     damage: 5,
-    critRate: 0.15,
-    effectChance: 0.05,
+    effectChance: 0.15,
+    effectType: 'crit',
     cooldown: 0.5,
     speed: 1000,
     radius: 4,
@@ -735,8 +736,8 @@ export const WEAPONS: Record<WeaponId, WeaponSpec> = {
     tag: 'SALVAGE',
     color: '#8dff6b',
     damage: 12,
-    critRate: 0.11,
-    effectChance: 0.09,
+    effectChance: 0.11,
+    effectType: 'crit',
     cooldown: 0.24,
     speed: 1600,
     radius: 5,
@@ -756,8 +757,8 @@ export const WEAPONS: Record<WeaponId, WeaponSpec> = {
     tag: 'SHOCK',
     color: '#ffe066',
     damage: 20,
-    critRate: 0.26,
-    effectChance: 0,
+    effectChance: 0.26,
+    effectType: 'crit',
     cooldown: 1,
     speed: 780,
     radius: 8,
@@ -779,8 +780,8 @@ export const WEAPONS: Record<WeaponId, WeaponSpec> = {
     tag: 'SUPPRESS',
     color: '#4d7cff',
     damage: 2.2,
-    critRate: 0.06,
     effectChance: 0.14,
+    effectType: 'splash',
     cooldown: 2,
     speed: 1150,
     radius: 3.2,
@@ -793,17 +794,16 @@ export const WEAPONS: Record<WeaponId, WeaponSpec> = {
   },
   // Assault rifle: a fast 7-damage rifle. Releasing the trigger after a held
   // burst of at least four shots releases three homing rounds. Those release
-  // rounds are fixed 7 damage with no crit or weapon effect, fanned evenly
-  // across a 90° arc so the two outer rounds sit 45° either side of the aim
-  // line.
+  // rounds are fixed 7 damage with no effect, fanned evenly across a 90° arc
+  // so the two outer rounds sit 45° either side of the aim line.
   volley: {
     id: 'volley',
     name: '突击步枪',
     tag: 'AR',
     color: '#ff9ecb',
     damage: 7,
-    critRate: 0.02,
     effectChance: 0.05,
+    effectType: 'splash',
     cooldown: 1 / 6,
     speed: 1200,
     radius: 3,
@@ -834,8 +834,8 @@ export const WEAPONS: Record<WeaponId, WeaponSpec> = {
     tag: 'RAM',
     color: '#ff7043',
     damage: 8,
-    critRate: 0.26,
-    effectChance: 0,
+    effectChance: 0.26,
+    effectType: 'crit',
     cooldown: 1,
     speed: 0,
     radius: 0,
@@ -858,8 +858,8 @@ export const WEAPONS: Record<WeaponId, WeaponSpec> = {
     tag: 'BUBBLE',
     color: '#8fe3ff',
     damage: 2.5,
-    critRate: 0.15,
-    effectChance: 0.05,
+    effectChance: 0.15,
+    effectType: 'crit',
     cooldown: 0.5,
     speed: 700,
     radius: 8,
@@ -882,8 +882,8 @@ export const WEAPONS: Record<WeaponId, WeaponSpec> = {
     tag: 'DART',
     color: '#d6ff3d',
     damage: 12,
-    critRate: 0.3,
-    effectChance: 0,
+    effectChance: 0.3,
+    effectType: 'crit',
     cooldown: 1.1,
     speed: 1400,
     radius: 12,
@@ -912,8 +912,8 @@ export const WEAPONS: Record<WeaponId, WeaponSpec> = {
     tag: 'MINES',
     color: '#8affc1',
     damage: 8,
-    critRate: 0.38,
-    effectChance: 0,
+    effectChance: 0.38,
+    effectType: 'crit',
     cooldown: 4.8,
     speed: 950,
     radius: 6,

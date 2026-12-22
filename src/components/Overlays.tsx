@@ -424,7 +424,7 @@ function LoadoutPicker({
           ))
         ) : (
           <p className="setup-note">
-            不带被动模块：暴击按武器自身暴击率计算，也没有浮游炮
+            不带被动模块：特效按武器自身触发率计算，也没有浮游炮
           </p>
         )}
       </div>

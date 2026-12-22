@@ -2,9 +2,13 @@
 
 import { armorOf } from '../armors';
 import {
-  advanceCritPity,
-  critChanceWithPity,
-  critStats,
+  advanceEffectPity,
+  critEffectBonus,
+  EFFECT_COPY_DELAY,
+  effectChanceAtLevel,
+  effectChanceWithPity,
+  moduleEffectProc,
+  moduleEffectRadius,
   moduleExecute,
 } from '../modules';
 import { PLAYER_COLOR } from '../core/config';
@@ -18,8 +22,14 @@ import { spawnBurst } from './fx';
 import { clearFunnels } from './funnels';
 import { emitHud } from './hud';
 import { resetInputState } from './input';
+import { applyFlashbang } from './flashbang';
 import { dropRoomReward, maybeDropKillGold } from './pickups';
-import { WEAPONS } from '../weapons';
+import {
+  SPLASH_EFFECT_DAMAGE,
+  SPLASH_EFFECT_RADIUS,
+  WEAPONS,
+} from '../weapons';
+import type { WeaponSpec } from '../weapons';
 import { countCleared } from './world';
 
 /**
@@ -152,36 +162,40 @@ export function damageEnemy(
   quiet = false,
   round?: ShotRound,
   plain = false,
-  forcedCrit?: boolean,
+  forcedEffect?: boolean,
 ): boolean {
   // A corpse can be clipped by several effects in the same frame; only the
   // first hit that kills it may award the kill (and the room reward).
   if (enemy.dead) return false;
   // A round that names its gun (every bullet and direct attack, including the
-  // off-hand drone's) crits on that gun's rate; the held gun is the fallback.
+  // off-hand drone's) rolls that gun's effect; the held gun is the fallback.
   // Bullets carry a fire-time result, so their hits reuse it; direct attacks
   // and area damage leave it undefined and roll here.
-  const critInfo = critStats(
-    WEAPONS[round?.weapon ?? world.player.weapon],
-    world.player.modules,
-  );
-  let crit = false;
-  if (!plain) {
-    if (forcedCrit !== undefined) {
-      // Bullets roll their crit once at fire; every hit reuses that result.
-      crit = forcedCrit;
-    } else {
-      const player = world.player;
-      const chance = critChanceWithPity(critInfo.chance, player.critBank);
-      crit = Math.random() < chance;
-      player.critBank = advanceCritPity(critInfo.chance, player.critBank, crit);
-    }
+  const player = world.player;
+  const weapon = WEAPONS[round?.weapon ?? player.weapon];
+  const chance = effectChanceAtLevel(weapon.effectChance, player.effectLevel);
+  let triggered = false;
+  if (forcedEffect !== undefined) {
+    triggered = forcedEffect;
+  } else if (!plain) {
+    const actual = effectChanceWithPity(chance, player.effectBank);
+    triggered = Math.random() < actual;
+    player.effectBank = advanceEffectPity(
+      chance,
+      player.effectBank,
+      triggered,
+    );
   }
-  const dealt = crit ? damage * (1 + critInfo.bonus) : damage;
+  // Only 暴击特效 doubles the hit; 溅射特效 is resolved after the hit lands.
+  const crit = triggered && weapon.effectType === 'crit';
+  const dealt = crit
+    ? damage * (1 + critEffectBonus(player.modules))
+    : damage;
   if (enemy.dummy) {
     damageDummy(world, enemy, dealt, hitX, hitY, quiet, crit);
     // The dummy never dies, but crits still print their gold numbers so the
     // practice target can show what a build does.
+    if (triggered) resolveWeaponEffect(world, weapon, enemy, dealt, damage);
     return crit;
   }
   enemy.hp -= dealt;
@@ -283,9 +297,104 @@ export function damageEnemy(
     maybeDropKillGold(world, enemy.x, enemy.y);
   }
 
-  // Returned so a bullet can react to its own hit; fire-time crit-pierce
+  if (triggered) resolveWeaponEffect(world, weapon, enemy, dealt, damage);
+
+  // Returned so a bullet can react to its own hit; fire-time 暴击特效 pierce
   // bullets are already armed, and this also covers the fallback path.
   return crit;
+}
+
+/**
+ * Resolve a triggered weapon effect after its hit has landed. Every trigger
+ * counts toward the double-strike module; a 暴击特效 dazes its target when
+ * flashbang is carried and queues a delayed copy of the extra damage, while a
+ * 溅射特效 lands the circular burst and queues the burst itself.
+ */
+function resolveWeaponEffect(
+  world: GameWorld,
+  weapon: WeaponSpec,
+  enemy: Enemy,
+  dealt: number,
+  damage: number,
+) {
+  const player = world.player;
+  let copied = false;
+  const proc = moduleEffectProc(player.modules);
+  if (proc) {
+    player.effectProcCount += 1;
+    if (player.effectProcCount >= proc.every) {
+      player.effectProcCount = 0;
+      copied = true;
+    }
+  }
+
+  if (weapon.effectType === 'crit') {
+    applyFlashbang(world, enemy);
+    if (copied) {
+      world.effectCopies.push({
+        kind: 'crit',
+        x: enemy.x,
+        y: enemy.y,
+        color: weapon.color,
+        delay: EFFECT_COPY_DELAY,
+        enemyId: enemy.id,
+        damage: dealt - damage,
+      });
+    }
+    return;
+  }
+
+  landSplashEffect(world, weapon.color, enemy.x, enemy.y);
+  if (copied) {
+    world.effectCopies.push({
+      kind: 'splash',
+      x: enemy.x,
+      y: enemy.y,
+      color: weapon.color,
+      delay: EFFECT_COPY_DELAY,
+    });
+  }
+}
+
+/**
+ * 溅射特效: one circular burst at the hit point. It deals fixed damage to every
+ * enemy in reach, never crits, executes or procs again, and dazes everything it
+ * touches when the flashbang module is carried.
+ */
+export function landSplashEffect(
+  world: GameWorld,
+  color: string,
+  x: number,
+  y: number,
+) {
+  const radius = SPLASH_EFFECT_RADIUS + moduleEffectRadius(world.player.modules);
+  world.shockwaves.push({
+    x,
+    y,
+    maxRadius: radius * 1.12,
+    life: 0.32,
+    maxLife: 0.32,
+    color,
+  });
+  shakeFor(world, 'small');
+  world.sfx.play('blast');
+  spawnBurst(world, x, y, color, 8, 170, 0.35);
+
+  for (const other of world.enemies) {
+    if (other.dead) continue;
+    if (Math.hypot(other.x - x, other.y - y) > radius + other.radius) continue;
+    damageEnemy(
+      world,
+      other,
+      SPLASH_EFFECT_DAMAGE,
+      other.x,
+      other.y,
+      true,
+      undefined,
+      true,
+    );
+    applyFlashbang(world, other);
+  }
 }
 
 /**

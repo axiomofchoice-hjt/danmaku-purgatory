@@ -39,7 +39,7 @@ export function updateFlamer(world: GameWorld, dt: number) {
 /**
  * One cone tick from `origin`: the main hand's flamer uses the player's hull,
  * the off-hand drone uses its own position. The off-hand round carries that
- * gun's crit roll, so the cone is not fixed damage.
+ * gun's effect roll, so the cone is not fixed damage.
  */
 export function flameTick(
   world: GameWorld,

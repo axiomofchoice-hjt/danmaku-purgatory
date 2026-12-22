@@ -62,7 +62,7 @@ export function drawBullets(world: GameWorld) {
       ctx.fill();
     }
     if (bullet.critPierce) {
-      // Crit-pierce rounds wear the module's ring so a passing shot is
+      // 暴击特效-pierce rounds wear the module's ring so a passing shot is
       // readable as an endless piercing bullet, not a stray tracer.
       ctx.strokeStyle = withAlpha(MODULES.pierce.color, 0.75);
       ctx.lineWidth = 1.3;

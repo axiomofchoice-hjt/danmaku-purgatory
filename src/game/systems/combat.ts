@@ -16,7 +16,6 @@ import { spawnBurst } from './fx';
 import { spawnHostileFireRing } from './hazards';
 import { plantMineRing } from './mines';
 import { absorbWithPhantom, phantomHitSegment } from './phantom';
-import { maybeTriggerWeaponEffect } from './weaponEffect';
 import { registerSummonHit } from './turrets';
 import { outOfRoom, roomBounds, type RoomBounds } from './world';
 
@@ -449,7 +448,6 @@ function collideWithEnemies(world: GameWorld, bullet: Bullet) {
         bullet.round,
         bullet.plain,
       );
-      maybeTriggerWeaponEffect(world, bullet, enemy);
       return true;
     }
 
@@ -462,9 +460,8 @@ function collideWithEnemies(world: GameWorld, bullet: Bullet) {
       false,
       bullet.round,
       bullet.plain,
-      bullet.crit,
+      bullet.effect,
     );
-    maybeTriggerWeaponEffect(world, bullet, enemy);
     if (bullet.minefield) {
       // The ring goes down at the impact point, not on the enemy's centre,
       // so a shot that clips an edge still leaves the mines where it landed.
@@ -511,7 +508,7 @@ function collideWithEnemies(world: GameWorld, bullet: Bullet) {
   return false;
 }
 
-/** Bullet kinds that resolve contact themselves and never become crit-pierce. */
+/** Bullet kinds that resolve contact themselves and never become 暴击特效-pierce. */
 function canPierceOnCrit(bullet: Bullet): boolean {
   return !(
     bullet.dart ||
@@ -525,14 +522,14 @@ function canPierceOnCrit(bullet: Bullet): boolean {
 }
 
 /**
- * Crit-pierce module: a bullet that rolled a crit when it was fired is armed
- * immediately. Its wall bounce is therefore available even if it never
+ * 暴击特效 pierce module: a bullet that triggered 暴击特效 when it was fired is
+ * armed immediately. Its wall bounce is therefore available even if it never
  * touches an enemy. Guns with their own bounce rule (the ricochet ring) keep
  * their own count. Projectiles with their own contact resolution — blasts,
  * splits, mines, salvage returns, homing missiles — stay on their own rules.
  */
 export function armCritPierce(world: GameWorld, bullet: Bullet) {
-  if (!bullet.crit || !canPierceOnCrit(bullet)) return;
+  if (!bullet.effect || !canPierceOnCrit(bullet)) return;
   const pierce = moduleCritPierce(world.player.modules);
   if (!pierce) return;
   bullet.critPierce = true;
@@ -540,9 +537,9 @@ export function armCritPierce(world: GameWorld, bullet: Bullet) {
 }
 
 /**
- * Fallback for bullets that did not get their crit rolled at fire (split
- * children and other mid-flight spawns): the first crit hit converts them and
- * grants the wall bounce.
+ * Fallback for bullets that did not get their effect rolled at fire (split
+ * children and other mid-flight spawns): the first 暴击特效 hit converts them
+ * and grants the wall bounce.
  */
 function maybeBecomeCritPierce(
   world: GameWorld,

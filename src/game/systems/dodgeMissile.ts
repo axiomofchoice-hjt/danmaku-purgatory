@@ -20,10 +20,10 @@ import { roomBounds } from './world';
  * one target and keeps it; the shared missile lock already turns a dead
  * target into a final waypoint rather than a new lock.
  *
- * The bolt carries the held gun's colour and an effect chance of 1, so every
+ * The bolt carries the held gun's colour and a forced effect trigger, so every
  * hit fires that weapon's effect regardless of the weapon's own rate. The
- * direct damage is fixed (`plain`): the proc is the salvo's bonus, not a crit
- * or execute vehicle.
+ * direct damage is fixed (`plain`): the proc is the salvo's bonus, not a
+ * crit-effect or execute vehicle.
  */
 export function launchDodgeMissiles(world: GameWorld) {
   const spec = moduleDodgeMissiles(world.player.modules);
@@ -61,7 +61,7 @@ export function launchDodgeMissiles(world: GameWorld) {
       hitIds: [],
       trail: [{ x, y }],
       plain: true,
-      effectChance: 1,
+      effect: true,
       missile: target
         ? {
             targetId: target.id,

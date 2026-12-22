@@ -7,10 +7,10 @@ import type { GameWorld } from '../core/world';
 import type { WeaponSpec } from '../weapons';
 import { TURRET, WEAPONS } from '../weapons';
 import {
-  advanceCritPity,
+  advanceEffectPity,
   canDoubleShot,
-  critChanceWithPity,
-  critStats,
+  effectChanceAtLevel,
+  effectChanceWithPity,
   moduleDoubleShot,
   moduleRangeBonus,
 } from '../modules';
@@ -129,14 +129,14 @@ export function advanceShotFan(
 }
 
 /**
- * Close one firing: stamp every bullet it added with the gun's round and
- * effect chance, roll its crit once and arm crit-pierce. Both the main hand
- * and the off-hand drone go through here, so a shot rolls its crit and modules
+ * Close one firing: stamp every bullet it added with the gun's round, roll the
+ * gun's single effect once and arm 暴击特效 pierce. Both the main hand and the
+ * off-hand drone go through here, so a shot rolls its effect and modules
  * identically wherever it came from.
  *
  * Grinding darts and concussion shells skip the pre-roll: their contact is a
  * tick or an explosion resolved by their own damage path, so they keep their
- * per-hit crit rules.
+ * per-hit effect rules.
  */
 export function finishFiring(
   world: GameWorld,
@@ -144,28 +144,25 @@ export function finishFiring(
   round: ShotRound,
   bulletStart: number,
 ) {
-  const critInfo = critStats(weapon, world.player.modules);
+  const player = world.player;
+  const baseChance = effectChanceAtLevel(weapon.effectChance, player.effectLevel);
   for (let i = bulletStart; i < world.bullets.length; i++) {
     const bullet = world.bullets[i];
     bullet.round = round;
-    bullet.effectChance = weapon.effectChance;
     if (
       round.bulletRound &&
       !bullet.plain &&
       !bullet.dart &&
       !bullet.shock
     ) {
-      const chance = critChanceWithPity(
-        critInfo.chance,
-        world.player.critBank,
+      const chance = effectChanceWithPity(baseChance, player.effectBank);
+      bullet.effect = Math.random() < chance;
+      player.effectBank = advanceEffectPity(
+        baseChance,
+        player.effectBank,
+        bullet.effect,
       );
-      bullet.crit = Math.random() < chance;
-      world.player.critBank = advanceCritPity(
-        critInfo.chance,
-        world.player.critBank,
-        bullet.crit,
-      );
-      armCritPierce(world, bullet);
+      if (weapon.effectType === 'crit') armCritPierce(world, bullet);
     }
   }
 }
@@ -299,7 +296,6 @@ function spawnDart(
       cutting: false,
       hold: 0,
     },
-    effectChance: weapon.effectChance,
   });
 }
 
@@ -407,8 +403,7 @@ export function spawnWeaponRounds(
       minefield: weapon.minefield
         ? { ...weapon.minefield }
         : undefined,
-      effectChance: weapon.effectChance,
-    });
+      });
   }
 }
 
@@ -739,16 +734,15 @@ function spawnMissile(
           turnRate: weapon.turnRate ?? 8,
         }
       : undefined,
-    effectChance: weapon.effectChance,
   });
 }
 
 /**
  * Assault rifle release: three homing rounds leave in an evenly spaced 90°
  * fan, one every 45°. Each locks the nearest enemy at this instant (so all
- * three usually share a target) and deals its fixed 7 damage with no crit or
- * weapon effect. With no enemy the trio flies straight along the fan, keeping
- * the trigger responsive even in an empty room.
+ * three usually share a target) and deals its fixed 7 damage with no effect.
+ * With no enemy the trio flies straight along the fan, keeping the trigger
+ * responsive even in an empty room.
  */
 export function fireVolleyMissiles(
   world: GameWorld,
@@ -798,7 +792,6 @@ export function fireVolleyMissiles(
       trail: [{ x, y }],
       round,
       plain: true,
-      effectChance: 0,
       missile: target
         ? {
             targetId: target.id,
@@ -870,7 +863,6 @@ function spawnRecycleBolt(
           turnRate: weapon.turnRate ?? 14,
         }
       : undefined,
-    effectChance: weapon.effectChance,
   });
 }
 

@@ -81,7 +81,7 @@ export const CAMERA = {
 } as const;
 
 // Camera shake is grouped by how much the event matters, not by which system
-// fired it. A crit and a blocked bullet should not disagree about how hard the
+// fired it. An effect trigger and a blocked bullet should not disagree about how hard the
 // screen moves, and one table makes the whole game easier to tune. Weapon
 // recoil is the exception: it is part of each gun's character, so it stays in
 // `shotShake()` instead of snapping to these tiers.

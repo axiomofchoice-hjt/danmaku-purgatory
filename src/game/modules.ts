@@ -13,12 +13,8 @@ export interface ModuleSpec {
   tag: string;
   color: string;
   description: string;
-  /** Adds one crit level; a weapon's crit chance is its rate times the level. */
-  critLevel?: number;
-  /** Adds one effect level; a weapon's effect chance is its rate times the level. */
-  effectLevel?: number;
-  /** Added crit damage bonus, as a fraction (0.5 = +50%). */
-  critDamage: number;
+  /** Added 暴击特效 damage bonus, as a fraction (0.5 = +50%). */
+  critEffectBonus?: number;
   /** Added reach for weapons that declare a range, in world px. */
   rangeBonus?: number;
   /** Added radius for the weapon-effect burst, in world px. */
@@ -65,17 +61,16 @@ export interface ModuleSpec {
     /** The boss cannot be finished, so its window is this much wider. */
     bossHitMultiplier: number;
   };
-  /** Crit bullets stop being consumed by enemies and gain wall bounces. */
+  /** 暴击特效 bullets stop being consumed by enemies and gain wall bounces. */
   critPierce?: {
-    /** Wall bounces a crit bullet is guaranteed, on top of any it already has. */
+    /** Wall bounces a 暴击特效 bullet is guaranteed, on top of any it already has. */
     bounces: number;
   };
   /**
-   * Effect-type module: weapon-effect procs raise the effect level, and every
-   * Nth proc copies that effect once more.
+   * Effect module: every Nth effect trigger copies that effect once more.
    */
   effectProc?: {
-    /** Procs between one copied effect and one effect level. */
+    /** Procs between one copied effect and the next. */
     every: number;
   };
   /**
@@ -118,11 +113,11 @@ export const EFFECT_RADIUS_COLOR = '#7ee0b8';
 export const EXECUTE_HIT_MULTIPLIER = 3;
 export const EXECUTE_BOSS_HIT_MULTIPLIER = 6;
 
-/** Crit-pierce module: crit bullets keep flying and reflect off walls. */
+/** 暴击特效 pierce module: triggered bullets keep flying and reflect off walls. */
 export const CRIT_PIERCE_COLOR = '#c7ff5c';
 export const CRIT_PIERCE_BOUNCES = 1;
 
-/** Effect module: procs between a copied weapon effect and one effect level. */
+/** Effect module: procs between two copied weapon effects. */
 export const EFFECT_COPY_EVERY = 4;
 /**
  * Gap before the copied burst goes off. Firing both bursts in the same frame
@@ -180,18 +175,16 @@ export const MODULES: Record<ModuleId, ModuleSpec> = {
     name: '重炮模块',
     tag: 'HEAVY',
     color: '#ffd166',
-    description: '暴击等级 +1（暴击率 = 武器暴击率 × 等级），暴击伤害 +50%',
-    critLevel: 1,
-    critDamage: 0.5,
+    description: `暴击特效伤害 +50%`,
+    critEffectBonus: 0.5,
   },
   pierce: {
     id: 'pierce',
     name: '穿透模块',
     tag: 'PIERCE',
     color: CRIT_PIERCE_COLOR,
-    description: `暴击等级 +1，暴击的子弹可以无限穿透，并反弹 ${CRIT_PIERCE_BOUNCES} 次墙壁`,
-    critLevel: 1,
-    critDamage: 0,
+    description: `触发暴击特效的子弹可以无限穿透，并反弹 ${CRIT_PIERCE_BOUNCES} 次墙壁`,
+    critEffectBonus: 0,
     critPierce: {
       bounces: CRIT_PIERCE_BOUNCES,
     },
@@ -202,7 +195,7 @@ export const MODULES: Record<ModuleId, ModuleSpec> = {
     tag: 'LENS',
     color: '#8fe3ff',
     description: `有射程武器的攻击范围 +${SCOPE_RANGE_BONUS}px`,
-    critDamage: 0,
+    critEffectBonus: 0,
     rangeBonus: SCOPE_RANGE_BONUS,
   },
   dodge: {
@@ -210,9 +203,8 @@ export const MODULES: Record<ModuleId, ModuleSpec> = {
     name: '闪避双发模块',
     tag: 'DASH',
     color: '#c8a2ff',
-    description: `暴击等级 +1，闪避 / 闪烁动作结束后 ${DOUBLE_SHOT_WINDOW} 秒内首次开火追加一次攻击（间隔 ${DOUBLE_SHOT_INTERVAL} 秒；武器冷却低于 ${DOUBLE_SHOT_MIN_COOLDOWN} 秒时无效）`,
-    critLevel: 1,
-    critDamage: 0,
+    description: `闪避 / 闪烁动作结束后 ${DOUBLE_SHOT_WINDOW} 秒内首次开火追加一次攻击（间隔 ${DOUBLE_SHOT_INTERVAL} 秒；武器冷却低于 ${DOUBLE_SHOT_MIN_COOLDOWN} 秒时无效）`,
+    critEffectBonus: 0,
     doubleShot: {
       window: DOUBLE_SHOT_WINDOW,
       interval: DOUBLE_SHOT_INTERVAL,
@@ -224,9 +216,8 @@ export const MODULES: Record<ModuleId, ModuleSpec> = {
     name: '闪避飞弹模块',
     tag: 'SALVO',
     color: MISSILE_COLOR,
-    description: `特效等级 +1；闪避 / 闪烁结束后发射 ${MISSILE_COUNT} 枚初始角度均匀的追踪飞弹，尽量平均分散到多个敌人；每枚只锁定一个目标且不换目标，造成 ${MISSILE_DAMAGE} 点固定伤害，命中时 100% 触发当前武器的特效`,
-    critDamage: 0,
-    effectLevel: 1,
+    description: `闪避 / 闪烁结束后发射 ${MISSILE_COUNT} 枚初始角度均匀的追踪飞弹，尽量平均分散到多个敌人；每枚只锁定一个目标且不换目标，造成 ${MISSILE_DAMAGE} 点基础伤害，命中时 100% 触发当前武器的特效`,
+    critEffectBonus: 0,
     missiles: {
       count: MISSILE_COUNT,
       damage: MISSILE_DAMAGE,
@@ -241,9 +232,8 @@ export const MODULES: Record<ModuleId, ModuleSpec> = {
     name: '双重打击模块',
     tag: 'PROC',
     color: EFFECT_COLOR,
-    description: `特效等级 +1（实际武器特效触发率 = 武器特效触发率 × 特效等级，上限 100%）；每 ${EFFECT_COPY_EVERY} 次武器特效触发，复制一次该次特效（${EFFECT_COPY_DELAY} 秒后再炸一次），并使特效等级再 +1`,
-    critDamage: 0,
-    effectLevel: 1,
+    description: `每 ${EFFECT_COPY_EVERY} 次特效触发，复制一次该次特效（${EFFECT_COPY_DELAY} 秒后再结算一次）`,
+    critEffectBonus: 0,
     effectProc: {
       every: EFFECT_COPY_EVERY,
     },
@@ -253,9 +243,8 @@ export const MODULES: Record<ModuleId, ModuleSpec> = {
     name: '处决模块',
     tag: 'EXEC',
     color: '#ff5d6c',
-    description: `暴击等级 +1，子弹命中后目标剩余血量低于该发伤害的 ${EXECUTE_HIT_MULTIPLIER} 倍就处决小怪（暴击后的伤害也算）；BOSS 放宽到 ${EXECUTE_BOSS_HIT_MULTIPLIER} 倍，同样直接处决`,
-    critLevel: 1,
-    critDamage: 0,
+    description: `子弹命中后目标剩余血量低于该发伤害的 ${EXECUTE_HIT_MULTIPLIER} 倍就处决小怪（暴击特效后的伤害也算）；BOSS 放宽到 ${EXECUTE_BOSS_HIT_MULTIPLIER} 倍，同样直接处决`,
+    critEffectBonus: 0,
     execute: {
       hitMultiplier: EXECUTE_HIT_MULTIPLIER,
       bossHitMultiplier: EXECUTE_BOSS_HIT_MULTIPLIER,
@@ -266,9 +255,8 @@ export const MODULES: Record<ModuleId, ModuleSpec> = {
     name: '范围模块',
     tag: 'BLAST',
     color: EFFECT_RADIUS_COLOR,
-    description: `特效等级 +1；武器特效的范围半径 +${EFFECT_RADIUS_BONUS}px（80→${80 + EFFECT_RADIUS_BONUS}px），范围伤害不变`,
-    critDamage: 0,
-    effectLevel: 1,
+    description: `溅射特效的范围半径 +${EFFECT_RADIUS_BONUS}px（80→${80 + EFFECT_RADIUS_BONUS}px），范围伤害不变`,
+    critEffectBonus: 0,
     effectRadius: EFFECT_RADIUS_BONUS,
   },
   flashbang: {
@@ -276,9 +264,8 @@ export const MODULES: Record<ModuleId, ModuleSpec> = {
     name: '闪光弹模块',
     tag: 'FLASH',
     color: FLASHBANG_COLOR,
-    description: `特效等级 +1；武器特效命中时震慑敌人 ${FLASHBANG_STUN} 秒（BOSS ${FLASHBANG_BOSS_STUN} 秒），震慑期间不能移动或攻击、所有行动都推迟；每个敌人独立冷却，震慑结束后 ${FLASHBANG_IMMUNITY} 秒内不再吃震慑`,
-    critDamage: 0,
-    effectLevel: 1,
+    description: `特效命中时震慑敌人 ${FLASHBANG_STUN} 秒（BOSS ${FLASHBANG_BOSS_STUN} 秒），震慑期间不能移动或攻击、所有行动都推迟；每个敌人独立冷却，震慑结束后 ${FLASHBANG_IMMUNITY} 秒内不再吃震慑`,
+    critEffectBonus: 0,
     flashbang: {
       stun: FLASHBANG_STUN,
       bossStun: FLASHBANG_BOSS_STUN,
@@ -291,7 +278,7 @@ export const MODULES: Record<ModuleId, ModuleSpec> = {
     tag: 'FUNNEL',
     color: DRONE_COLOR,
     description: `副武器由浮游炮自主作战：按该武器攻速连续开火 ${DRONE_BURN_TIME} 秒、停火 ${DRONE_REST_TIME} 秒；停火时靠到该武器的设定距离，没有敌人时回到玩家身边`,
-    critDamage: 0,
+    critEffectBonus: 0,
     escort: {
       burnTime: DRONE_BURN_TIME,
       restTime: DRONE_REST_TIME,
@@ -303,7 +290,7 @@ export const MODULES: Record<ModuleId, ModuleSpec> = {
     tag: 'DECOY',
     color: PHANTOM_COLOR,
     description: `战斗时出现一个幻影：敌人会把它当作索敌目标，敌方子弹与弹丸撞到它会被挡下；血量无限；沿房间四角的 4 个 L 形顺时针轮换移动`,
-    critDamage: 0,
+    critEffectBonus: 0,
     phantom: {
       radius: PHANTOM_RADIUS,
       speed: PHANTOM_SPEED,
@@ -330,34 +317,28 @@ export const ALL_MODULES: ModuleId[] = [
 /** The dungeon and boss room carry no modules; the test room picks any. */
 export const DUNGEON_MODULES: ModuleId[] = [];
 
-export const BASE_CRIT_DAMAGE = 1;
-/** Each consecutive non-crit adds this much crit chance (5 percentage points). */
-export const CRIT_PITY_STEP = 0.05;
+export const BASE_CRIT_EFFECT_BONUS = 1;
+/** Each consecutive miss adds this much effect chance (5 percentage points). */
+export const EFFECT_PITY_STEP = 0.05;
 /** Pity only applies once the weapon's own chance reaches this floor. */
-export const CRIT_PITY_MIN_CHANCE = 0.1;
+export const EFFECT_PITY_MIN_CHANCE = 0.1;
 
-/**
- * Crit chance comes from the weapon, not from a flat global rate: every gun
- * has its own level-1 rate (fast guns roll lower), the player starts at level
- * 1, and each crit-type module adds a level. Chance is rate times level,
- * capped at 100%, so a crit build pays off most on slow, heavy guns.
- */
 /** Effective chance after the pity bank; low-rate guns skip pity entirely. */
-export function critChanceWithPity(base: number, bank: number) {
-  if (base < CRIT_PITY_MIN_CHANCE) return base;
+export function effectChanceWithPity(base: number, bank: number) {
+  if (base < EFFECT_PITY_MIN_CHANCE) return base;
   return Math.min(1, Math.max(0, base + bank));
 }
 
 /**
- * Move the pity bank by one roll. A miss adds one step; a crit pays back the
- * misses that would normally earn it (step x (1-base)/base), so the long-run
- * rate stays near the weapon's advertised chance instead of drifting up.
- * Low-rate guns carry no bank at all.
+ * Move the pity bank by one roll. A miss adds one step; a trigger pays back
+ * the misses that would normally earn it (step x (1-base)/base), so the
+ * long-run rate stays near the weapon's advertised chance instead of drifting
+ * up. Low-rate guns carry no bank at all.
  */
-export function advanceCritPity(base: number, bank: number, crit: boolean) {
-  if (base < CRIT_PITY_MIN_CHANCE) return 0;
-  if (crit) return bank - (CRIT_PITY_STEP * (1 - base)) / base;
-  return bank + CRIT_PITY_STEP;
+export function advanceEffectPity(base: number, bank: number, triggered: boolean) {
+  if (base < EFFECT_PITY_MIN_CHANCE) return 0;
+  if (triggered) return bank - (EFFECT_PITY_STEP * (1 - base)) / base;
+  return bank + EFFECT_PITY_STEP;
 }
 
 /**
@@ -377,23 +358,13 @@ function findModule<T>(
   return null;
 }
 
-/** Crit chance and damage bonus for one weapon and the selected modules. */
-export function critStats(
-  weapon: WeaponSpec,
-  modules: readonly ModuleId[],
-) {
-  let level = 1;
-  let bonus = BASE_CRIT_DAMAGE;
+/** 暴击特效 damage bonus for the selected modules (base 1 = +100%). */
+export function critEffectBonus(modules: readonly ModuleId[]): number {
+  let bonus = BASE_CRIT_EFFECT_BONUS;
   for (const id of modules) {
-    const spec = MODULES[id];
-    level += spec.critLevel ?? 0;
-    bonus += spec.critDamage;
+    bonus += MODULES[id].critEffectBonus ?? 0;
   }
-  return {
-    level,
-    chance: Math.min(1, weapon.critRate * level),
-    bonus,
-  };
+  return bonus;
 }
 
 /**
@@ -431,12 +402,12 @@ export function moduleExecute(modules: readonly ModuleId[]) {
   return findModule(modules, (spec) => spec.execute);
 }
 
-/** Crit-pierce rules from the selected modules, or null. */
+/** 暴击特效 pierce rules from the selected modules, or null. */
 export function moduleCritPierce(modules: readonly ModuleId[]) {
   return findModule(modules, (spec) => spec.critPierce);
 }
 
-/** Effect-level rules from the selected modules, or null. */
+/** Copied-effect rules from the selected modules, or null. */
 export function moduleEffectProc(modules: readonly ModuleId[]) {
   return findModule(modules, (spec) => spec.effectProc);
 }
@@ -454,7 +425,7 @@ export function moduleEscort(modules: readonly ModuleId[]) {
   return findModule(modules, (spec) => spec.escort);
 }
 
-/** Extra weapon-effect burst radius from the selected modules. */
+/** Extra 溅射特效 burst radius from the selected modules. */
 export function moduleEffectRadius(modules: readonly ModuleId[]): number {
   return modules.reduce(
     (sum, id) => sum + (MODULES[id].effectRadius ?? 0),
@@ -463,19 +434,18 @@ export function moduleEffectRadius(modules: readonly ModuleId[]): number {
 }
 
 /**
- * Starting effect level: the base 1 plus every effect-type module's bonus.
- * The effect module's own proc mechanic then adds to it as the run goes.
+ * Starting effect level. Modules no longer raise it, but the level mechanism
+ * stays in place for future content; right now every run starts at level 1.
  */
-export function baseEffectLevel(modules: readonly ModuleId[]) {
-  return modules.reduce(
-    (sum, id) => sum + (MODULES[id].effectLevel ?? 0),
-    1,
-  );
+export function baseEffectLevel(_modules: readonly ModuleId[]) {
+  return 1;
 }
 
 /**
  * Actual weapon-effect trigger chance. The weapon's panel rate is its level-1
- * chance; the current effect level multiplies it, capped at 100%.
+ * chance; the current effect level multiplies it, capped at 100%. Modules
+ * leave the level at 1 for now, but the scaling stays wired in for future
+ * content.
  */
 export function effectChanceAtLevel(rate: number, level: number) {
   return Math.min(1, Math.max(0, rate * level));

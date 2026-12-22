@@ -49,9 +49,10 @@ export function Hud({ hud, onPause, onMute }: HudProps) {
     0,
   );
   const showRange = moduleRange > 0 && WEAPONS[hud.weapon].range !== undefined;
-  const effectText = moduleSpecs.some((spec) => spec.effectLevel !== undefined)
-    ? ` · 特效 Lv${hud.effectLevel} ${Math.round(hud.effectChance * 100)}%`
-    : '';
+  const effectLabel = hud.effectType === 'crit' ? '暴击特效' : '溅射特效';
+  const effectText = `${effectLabel} Lv${hud.effectLevel} ${Math.round(
+    hud.effectChance * 100,
+  )}%${hud.effectType === 'crit' ? ` · x${hud.critMult.toFixed(1)}` : ''}`;
   const doubleShot = moduleSpecs.find((spec) => spec.doubleShot)?.doubleShot;
   const dodgeEligible =
     doubleShot !== undefined &&
@@ -194,7 +195,7 @@ export function Hud({ hud, onPause, onMute }: HudProps) {
             >
               {moduleNames || '空'}
             </strong>
-            <em>{`暴击 Lv${hud.critLevel} ${Math.round(hud.critChance * 100)}% · x${hud.critMult.toFixed(1)}${showRange ? ` · 射程 +${moduleRange}` : ''}${effectText}${dodgeText}`}</em>
+            <em>{`${effectText}${showRange ? ` · 射程 +${moduleRange}` : ''}${dodgeText}`}</em>
           </div>
           {activeSpec && (
             <div className="armor-row active-row">

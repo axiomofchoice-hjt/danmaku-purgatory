@@ -32,12 +32,12 @@ export interface Player {
   activeCooldown: number;
   /** Remaining dodge double-shot window, in seconds; 0 means inactive. */
   dodgeShotWindow: number;
-  /** Effect level: base 1 + effect-type module bonuses + copied-effect levels. */
+  /** Effect level: currently base 1; the multiplier stays for future content. */
   effectLevel: number;
-  /** Original weapon-effect procs since the last copied effect (0..N-1). */
+  /** Weapon-effect procs since the last copied effect (0..N-1). */
   effectProcCount: number;
-  /** Crit pity bank, in chance points; positive after misses, negative after a crit. */
-  critBank: number;
+  /** Effect pity bank, in chance points; positive after misses, negative after a trigger. */
+  effectBank: number;
   /** Seconds until the queued second shot; 0 means no queued shot. */
   pendingDoubleShot: number;
   /** Weapon captured when the queued second shot was armed. */
@@ -217,7 +217,7 @@ export interface Phantom {
 export interface ShotRound {
   /** True for rounds made of player weapon projectiles, false for direct attacks. */
   bulletRound?: boolean;
-  /** Gun that fired the round; crit stats come from this instead of the held gun. */
+  /** Gun that fired the round; effect stats come from this instead of the held gun. */
   weapon?: WeaponId;
 }
 
@@ -263,15 +263,14 @@ export interface Bullet {
   /** Trigger pull shared by every projectile from one attack. */
   round?: ShotRound;
   /**
-   * Crit result, rolled once when this bullet is fired. Every hit from the
+   * Effect result, rolled once when this bullet is fired. Every hit from the
    * same bullet reuses it; absent means the hit rolls for itself (contact
-   * damage and bullets spawned outside the normal firing path).
+   * damage and bullets spawned outside the normal firing path). A forced
+   * trigger (dodge missiles) sets this true even on a plain bullet.
    */
-  crit?: boolean;
-  /** Cooperative-funnel shot: fixed damage, no crit, execute or other bonuses. */
+  effect?: boolean;
+  /** Cooperative-funnel shot: fixed damage, no effect, execute or other bonuses. */
   plain?: boolean;
-  /** Chance for this weapon's hit proc; 0 or absent means it never procs. */
-  effectChance?: number;
   /**
    * Salvage bolt: the gun cannot fire again until this shot is back at the
    * player. It flies out to its lock (or straight ahead), then turns around and
@@ -298,8 +297,8 @@ export interface Bullet {
     left: number;
   };
   /**
-   * Crit-pierce module: this bullet rolled a crit at fire, so enemy contacts
-   * no longer consume it and it keeps the wall bounce granted at fire.
+   * 暴击特效 pierce module: this bullet triggered 暴击特效 at fire, so enemy
+   * contacts no longer consume it and it keeps the wall bounce granted at fire.
    */
   critPierce?: boolean;
   /** Mother shot: bursts into children on the first enemy or wall it hits. */
@@ -579,14 +578,21 @@ export interface Shockwave {
   color: string;
 }
 
-// Effect module's copied weapon-effect burst: the proc fires at once and this
-// record lands the same burst a beat later, so the two read as two.
+// Double-strike module's copied effect: the proc fires at once and this record
+// lands the same effect a beat later. 溅射特效 copies the burst at the hit
+// point; 暴击特效 copies its extra damage onto the same enemy.
 export interface EffectCopy {
+  /** Which effect the trigger produced. */
+  kind: 'crit' | 'splash';
   x: number;
   y: number;
   color: string;
-  /** Seconds left before the copied burst goes off. */
+  /** Seconds left before the copy lands. */
   delay: number;
+  /** 暴击特效 copy: the enemy that took the hit. */
+  enemyId?: number;
+  /** 暴击特效 copy: extra damage the trigger dealt, to deal again. */
+  damage?: number;
 }
 
 // Rectangular shove from the impact cannon: the area is resolved instantly,

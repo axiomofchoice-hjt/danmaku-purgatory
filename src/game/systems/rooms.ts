@@ -74,7 +74,7 @@ function createPlayer(world: GameWorld): Player {
     dodgeShotWindow: 0,
     effectLevel: baseEffectLevel(world.modules),
     effectProcCount: 0,
-    critBank: 0,
+    effectBank: 0,
     pendingDoubleShot: 0,
     pendingDoubleWeapon: null,
     shield: armor.shield,
