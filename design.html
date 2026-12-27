@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>设计 · 只读</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f3f5fa;
+  --glow: rgba(59, 110, 245, 0.10);
+  --panel: #ffffff;
+  --panel-soft: #f7f9fc;
+  --ink: #1c2434;
+  --ink-soft: #5b6679;
+  --ink-faint: #8a94a6;
+  --line: #e3e8f1;
+  --accent: #3d6df2;
+  --accent-soft: #edf2ff;
+  --row-alt: #fafbfe;
+  --row-hover: #f1f5ff;
+  --code-bg: #eef1f7;
+  --todo: #b26a00;
+  --todo-bg: #fff2dc;
+  --none: #9aa4b5;
+  --shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 10px 30px rgba(16, 24, 40, 0.06);
+  --radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e131b;
+    --glow: rgba(104, 145, 255, 0.12);
+    --panel: #151b25;
+    --panel-soft: #1a2130;
+    --ink: #e7edf6;
+    --ink-soft: #a8b3c4;
+    --ink-faint: #748195;
+    --line: #263041;
+    --accent: #7ea6ff;
+    --accent-soft: #1b2a45;
+    --row-alt: #18202c;
+    --row-hover: #1e2a3c;
+    --code-bg: #1e2736;
+    --todo: #ffb454;
+    --todo-bg: #382912;
+    --none: #6f7d90;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 30px rgba(0, 0, 0, 0.35);
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  background: radial-gradient(1100px 520px at 8% -8%, var(--glow), transparent 65%), var(--bg);
+  font-family: "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", "Source Han Sans SC", "WenQuanYi Micro Hei", "Droid Sans Fallback", "Arial Unicode MS", "SimSun", "SimHei", system-ui, -apple-system, sans-serif;
+  font-size: 15px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+.page { width: min(1440px, 100%); margin: 0 auto; padding: 32px 24px 56px; }
+.hero { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 14px; margin-bottom: 22px; }
+.kicker { color: var(--accent); font-size: 11px; font-weight: 700; letter-spacing: 0.22em; }
+.hero h1 { margin: 6px 0 4px; font-size: 32px; font-weight: 700; letter-spacing: 0.04em; line-height: 1.2; }
+.hero-sub { margin: 0; color: var(--ink-soft); font-size: 13px; }
+.readonly { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--ink-soft); font-size: 12px; box-shadow: var(--shadow); }
+.readonly::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.layout { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 22px; align-items: start; }
+.sidebar { position: sticky; top: 20px; max-height: calc(100vh - 40px); overflow: auto; }
+.toc { padding: 14px 10px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); box-shadow: var(--shadow); }
+.toc-title { padding: 0 8px 8px; color: var(--ink-faint); font-size: 11px; font-weight: 700; letter-spacing: 0.14em; }
+.toc ol { margin: 0; padding: 0; list-style: none; }
+.toc ol ol { margin: 2px 0 8px; padding-left: 9px; border-left: 1px solid var(--line); }
+.toc a { display: block; padding: 5px 8px; border-radius: 7px; color: var(--ink-soft); font-size: 13px; line-height: 1.45; text-decoration: none; transition: background-color 0.15s ease, color 0.15s ease; }
+.toc a:hover { background: var(--accent-soft); color: var(--accent); }
+.toc > .toc-list > li > a { color: var(--ink); font-weight: 600; }
+.content { min-width: 0; }
+.content > blockquote { margin: 0 0 16px; padding: 11px 16px; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 10px; background: var(--panel); color: var(--ink-soft); font-size: 13px; box-shadow: var(--shadow); }
+.content > blockquote p { margin: 0; }
+code { padding: 1px 5px; border-radius: 5px; background: var(--code-bg); color: var(--ink); font-family: "SFMono-Regular", "Cascadia Code", Menlo, Consolas, "Liberation Mono", monospace; font-size: 0.92em; }
+.card { margin: 0 0 18px; padding: 20px 22px 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); box-shadow: var(--shadow); scroll-margin-top: 20px; }
+.card h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; color: var(--ink); font-size: 20px; line-height: 1.3; letter-spacing: 0.01em; }
+.card h2::before { content: ""; flex: 0 0 auto; width: 4px; height: 1.1em; border-radius: 2px; background: var(--accent); }
+.card h3 { margin: 22px 0 10px; color: var(--ink); font-size: 15px; line-height: 1.4; letter-spacing: 0.01em; scroll-margin-top: 20px; }
+.card p { margin: 0 0 10px; color: var(--ink); line-height: 1.75; }
+.card p:last-child { margin-bottom: 0; }
+.card ul { margin: 4px 0 0; padding-left: 20px; }
+.card li { margin: 6px 0; color: var(--ink); }
+.card strong { color: var(--accent); }
+.empty { margin: 0; color: var(--ink-faint); font-size: 13px; font-style: italic; }
+.table-wrap { margin: 14px 0 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); overflow-x: auto; }
+.table-wrap:last-child { margin-bottom: 0; }
+table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 13.5px; line-height: 1.6; }
+th, td { padding: 10px 13px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; word-break: break-word; }
+th { background: var(--panel-soft); color: var(--ink-soft); font-size: 12.5px; font-weight: 650; white-space: nowrap; }
+td { color: var(--ink); }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr:nth-child(even) td { background: var(--row-alt); }
+tbody tr:hover td { background: var(--row-hover); }
+tbody td:first-child { color: var(--ink); font-weight: 600; white-space: nowrap; }
+th:first-child, td:first-child { position: sticky; left: 0; z-index: 1; }
+th:first-child { z-index: 2; background: var(--panel-soft); }
+td:first-child { background: var(--panel); }
+tbody tr:nth-child(even) td:first-child { background: var(--row-alt); }
+tbody tr:hover td:first-child { background: var(--row-hover); }
+.mark { display: inline-block; min-width: 1.2em; text-align: center; font-weight: 700; }
+.mark-todo { padding: 1px 7px; border-radius: 6px; background: var(--todo-bg); color: var(--todo); }
+.mark-none { color: var(--none); font-weight: 500; }
+.footer { margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--ink-faint); font-size: 12px; text-align: center; }
+@media (max-width: 960px) {
+  .page { padding: 22px 14px 40px; }
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .sidebar { position: static; max-height: none; overflow: visible; }
+  .toc { padding: 10px; }
+  .toc > .toc-list { display: flex; flex-wrap: wrap; gap: 4px; }
+  .toc > .toc-list > li { flex: 0 0 auto; }
+  .toc ol ol { display: none; }
+  .toc a { padding: 4px 8px; font-size: 12px; }
+  .hero h1 { font-size: 26px; }
+  .card { padding: 16px 14px 14px; }
+  .card h2 { font-size: 18px; }
+  table { min-width: 700px; }
+}
+@media print {
+  body { background: #fff; }
+  .sidebar, .readonly { display: none; }
+  .layout { display: block; }
+  .card, .table-wrap { box-shadow: none; }
+  .table-wrap { overflow: visible; }
+  table { min-width: 0; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="hero">
+    <div>
+      <div class="kicker">GAME DESIGN</div>
+      <h1>设计</h1>
+      <p class="hero-sub">地牢肉鸽 + 俯视角弹幕射击游戏</p>
+    </div>
+    <span class="readonly">只读视图</span>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+      <nav class="toc" aria-label="目录">
+<div class="toc-title">目录</div>
+<ol class="toc-list">
+<li><a href="#section-1">1. 简介</a></li>
+<li><a href="#section-2">2. 武器</a><ol>
+<li><a href="#section-9">2.1. 中等攻速</a></li>
+<li><a href="#section-10">2.2. 高攻速</a></li>
+<li><a href="#section-11">2.3. 低攻速</a></li>
+<li><a href="#section-12">2.4. 不定攻速</a></li>
+</ol></li>
+<li><a href="#section-3">3. 模块</a><ol>
+<li><a href="#section-13">特效类</a></li>
+<li><a href="#section-14">持久类</a></li>
+<li><a href="#section-15">其他</a></li>
+<li><a href="#section-16">风险类</a></li>
+</ol></li>
+<li><a href="#section-4">4. 特效</a></li>
+<li><a href="#section-5">5. 小怪</a></li>
+<li><a href="#section-6">6. 首领</a></li>
+<li><a href="#section-7">7. 名词解释</a></li>
+<li><a href="#section-8">8. 设计风格</a></li>
+</ol>
+</nav>
+    </aside>
+    <main class="content">
+      <blockquote><p>标记：<code>？</code> = 未定，<code>—</code> = 无 / 不适用。</p></blockquote>
+
+      <section class="card" id="section-1">
+<h2>1. 简介</h2>
+<p>地牢肉鸽 + 俯视角弹幕射击游戏。目标：开源免费，体量为 50 元左右的单机游戏。</p>
+<p>角色有血量和护盾，护盾在一定时间内不受攻击就会缓慢恢复。</p>
+<p>角色有闪避，闪避时和闪避后的 0.2s 处于无敌帧。</p>
+</section>
+<section class="card" id="section-2">
+<h2>2. 武器</h2>
+<h3 id="section-9">2.1. 中等攻速</h3>
+<div class="table-wrap"><table><thead><tr><th>武器</th><th>伤害</th><th>攻速（次/s）</th><th>弹丸数</th><th>特效</th><th>特效概率</th><th>机制</th></tr></thead><tbody>
+<tr><td>脉冲枪</td><td>10</td><td>3</td><td><span class="mark mark-todo">？</span></td><td>暴击</td><td>10%</td><td><span class="mark mark-none">—</span></td></tr>
+<tr><td>双管脉冲枪</td><td>10</td><td>3</td><td>双发</td><td>暴击</td><td>10%</td><td><span class="mark mark-none">—</span></td></tr>
+<tr><td>溅射脉冲枪</td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td></tr>
+<tr><td>分裂脉冲枪</td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td></tr>
+<tr><td>冷冻脉冲枪</td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td></tr>
+<tr><td>带火脉冲枪</td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td></tr>
+<tr><td>方块枪</td><td>12</td><td>3</td><td><span class="mark mark-todo">？</span></td><td>无</td><td><span class="mark mark-none">—</span></td><td>可反弹墙壁 1 次</td></tr>
+<tr><td>突击步枪</td><td>7</td><td>6</td><td><span class="mark mark-todo">？</span></td><td>暴击</td><td>10%</td><td><span class="mark mark-none">—</span></td></tr>
+<tr><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td>每 5 次射击有一次左右小角度发射各 1 发相同子弹。</td></tr>
+<tr><td>掠食者</td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td>按开火键 4 次（及以上）射击后松开时，会均匀散射 3 个追踪弹，最远两颗夹角 90 度，7 伤无特效。</td></tr>
+<tr><td>折镜</td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td>激光武器，攻击目标的随机角度折射 6 道激光。</td></tr>
+<tr><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td>按开火键 4 次（及以上）射击后松开时，前进方向（非射击方向）生成一道冲击波，造成伤害击退并消除子弹。</td></tr>
+</tbody></table></div>
+<h3 id="section-10">2.2. 高攻速</h3>
+<div class="table-wrap"><table><thead><tr><th>武器</th><th>伤害</th><th>攻速（次/s）</th><th>弹丸数</th><th>特效</th><th>特效概率</th><th>机制</th></tr></thead><tbody>
+<tr><td>冲锋枪</td><td>4</td><td>10</td><td><span class="mark mark-todo">？</span></td><td>溅射</td><td>10%</td><td><span class="mark mark-none">—</span></td></tr>
+<tr><td>加特林</td><td>3</td><td>16</td><td><span class="mark mark-todo">？</span></td><td>溅射</td><td>10%</td><td><span class="mark mark-none">—</span></td></tr>
+<tr><td>喷火器</td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td>对扇形范围敌人造成高频伤害。</td></tr>
+<tr><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td>射击增加温度，不射击减少温度，温度条满了会停一段时间（过热），此时角色周围有持续灼烧伤害。</td></tr>
+<tr><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td>按住开火键无法改变射击方向</td></tr>
+</tbody></table></div>
+<h3 id="section-11">2.3. 低攻速</h3>
+<div class="table-wrap"><table><thead><tr><th>武器</th><th>伤害</th><th>攻速（次/s）</th><th>弹丸数</th><th>特效</th><th>特效概率</th><th>机制</th></tr></thead><tbody>
+<tr><td>狙击枪</td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td></tr>
+<tr><td>轨道炮</td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td></tr>
+<tr><td>霰弹枪</td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td></tr>
+</tbody></table></div>
+<h3 id="section-12">2.4. 不定攻速</h3>
+<div class="table-wrap"><table><thead><tr><th>武器</th><th>伤害</th><th>攻速（次/s）</th><th>弹丸数</th><th>特效</th><th>特效概率</th><th>机制</th></tr></thead><tbody>
+<tr><td>回响者</td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td>子弹追踪，击中敌人后收回才能下一次射击，有攻速上限。可知距离越近攻速越快。</td></tr>
+<tr><td>轨道球</td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td></tr>
+</tbody></table></div>
+</section>
+<section class="card" id="section-3">
+<h2>3. 模块</h2>
+<h3 id="section-13">特效类</h3>
+<div class="table-wrap"><table><thead><tr><th>模块</th><th>效果</th><th>升级</th><th>备注</th></tr></thead><tbody>
+<tr><td>暴击强化</td><td>暴击特效伤害 +50%</td><td>+100%</td><td><span class="mark mark-none">—</span></td></tr>
+<tr><td>溅射强化</td><td>溅射特效半径 +50%，伤害 +50%</td><td>半径 +100%，伤害 +100%</td><td><span class="mark mark-none">—</span></td></tr>
+<tr><td>分裂强化</td><td>分裂特效连锁次数 +1</td><td>+2</td><td><span class="mark mark-none">—</span></td></tr>
+<tr><td>结冰强化</td><td>结冰效果增强</td><td>进一步增强</td><td><span class="mark mark-none">—</span></td></tr>
+<tr><td>燃烧强化</td><td>燃烧效果增强</td><td>进一步增强</td><td><span class="mark mark-none">—</span></td></tr>
+<tr><td>概率强化</td><td>特效概率变为 1.5 倍</td><td>2 倍</td><td><span class="mark mark-none">—</span></td></tr>
+</tbody></table></div>
+<h3 id="section-14">持久类</h3>
+<div class="table-wrap"><table><thead><tr><th>模块</th><th>效果</th><th>升级</th><th>备注</th></tr></thead><tbody>
+<tr><td>生命</td><td>增加生命上限</td><td><span class="mark mark-none">—</span></td><td><span class="mark mark-none">—</span></td></tr>
+<tr><td>战斗回血</td><td>战斗结束恢复一定生命</td><td><span class="mark mark-none">—</span></td><td>不可触发溢流</td></tr>
+<tr><td>护盾强化</td><td>增加护盾上限</td><td><span class="mark mark-none">—</span></td><td><span class="mark mark-none">—</span></td></tr>
+<tr><td>减速场</td><td>附近范围敌人的子弹减速</td><td><span class="mark mark-none">—</span></td><td><span class="mark mark-none">—</span></td></tr>
+<tr><td>溢流</td><td>治疗溢出的一半转换为最大生命值</td><td><span class="mark mark-none">—</span></td><td><span class="mark mark-none">—</span></td></tr>
+<tr><td>守护</td><td>抵消一次伤害，cd 10 秒</td><td><span class="mark mark-none">—</span></td><td><span class="mark mark-none">—</span></td></tr>
+<tr><td><span class="mark mark-todo">？</span></td><td>护盾破碎的溢出伤害不传递到生命值，护盾破碎时大范围消除敌方子弹。cd 10 秒。</td><td><span class="mark mark-none">—</span></td><td><span class="mark mark-none">—</span></td></tr>
+<tr><td><span class="mark mark-todo">？</span></td><td>闪避动作立即恢复少量护盾</td><td><span class="mark mark-none">—</span></td><td><span class="mark mark-none">—</span></td></tr>
+</tbody></table></div>
+<h3 id="section-15">其他</h3>
+<div class="table-wrap"><table><thead><tr><th>模块</th><th>效果</th><th>升级</th><th>备注</th></tr></thead><tbody>
+<tr><td>闪避连发</td><td>闪避刷新武器开火 cd，闪避后 1s 内第一次开火会快速射击两次，间隔 0.15s，对攻速 0.15s 内的武器无效。</td><td>快速射击 3 次</td><td><strong>低攻速武器收益最高</strong></td></tr>
+<tr><td>穿透反弹</td><td>子弹穿透次数 +1，反弹次数 +1</td><td>穿透次数 +2，反弹次数 +2</td><td><span class="mark mark-none">—</span></td></tr>
+<tr><td>处决</td><td>处决血量小于等于 2 倍子弹伤害（包含暴击伤害）的敌人（子弹伤害结算后判断），对于首领是 4 倍。</td><td>小怪 3 倍，首领 6 倍</td><td><strong>高伤害子弹收益最高</strong></td></tr>
+<tr><td>浮游炮</td><td>浮游炮自主移动和射击敌人，不阻挡敌方子弹。</td><td><span class="mark mark-none">—</span></td><td><span class="mark mark-none">—</span></td></tr>
+<tr><td>瞄准镜</td><td>有射程武器的攻击范围增加。</td><td><span class="mark mark-none">—</span></td><td><span class="mark mark-none">—</span></td></tr>
+<tr><td>散射强化</td><td>霰弹类武器子弹增加。</td><td><span class="mark mark-none">—</span></td><td><span class="mark mark-none">—</span></td></tr>
+<tr><td>飞弹</td><td>子弹命中后，玩家发射飞弹射向该目标，cd 0.3s。</td><td><span class="mark mark-none">—</span></td><td><strong>中高攻速武器收益最高</strong></td></tr>
+<tr><td>召唤</td><td>战斗期间每 5 秒召唤一个伙伴，存在 15 秒，可攻击，可被索敌，可挡敌方子弹。</td><td><span class="mark mark-none">—</span></td><td><span class="mark mark-none">—</span></td></tr>
+<tr><td><span class="mark mark-todo">？</span></td><td>近战武器伤害 +50%。</td><td>+100%</td><td><span class="mark mark-none">—</span></td></tr>
+<tr><td>地毯轰炸</td><td>战斗期间每 15s 召唤一次地毯轰炸。</td><td><span class="mark mark-none">—</span></td><td><span class="mark mark-none">—</span></td></tr>
+</tbody></table></div>
+<h3 id="section-16">风险类</h3>
+<div class="table-wrap"><table><thead><tr><th>模块</th><th>效果</th><th>升级</th><th>备注</th></tr></thead><tbody>
+<tr><td>闪烁</td><td>闪避 cd 减少，没有无敌帧，立刻出现在目标位置。</td><td><span class="mark mark-none">—</span></td><td><span class="mark mark-none">—</span></td></tr>
+<tr><td><span class="mark mark-todo">？</span></td><td>战斗时护盾无法恢复，护盾值乘 2。</td><td><span class="mark mark-none">—</span></td><td><span class="mark mark-none">—</span></td></tr>
+<tr><td>重型装甲</td><td>体积增大，血量和护盾获得提升。</td><td><span class="mark mark-none">—</span></td><td><span class="mark mark-none">—</span></td></tr>
+</tbody></table></div>
+</section>
+<section class="card" id="section-4">
+<h2>4. 特效</h2>
+<p>特效是子弹有概率携带的效果，每个武器根据自身词条决定触发哪些效果。子弹在诞生时就计算是否有特效，命中后触发所有效果，而不是每个效果单独判断。</p>
+<div class="table-wrap"><table><thead><tr><th>特效</th><th>效果</th><th>触发方式</th></tr></thead><tbody>
+<tr><td>暴击特效</td><td>额外造成 1 倍暴击伤害</td><td>本体</td></tr>
+<tr><td>溅射特效</td><td>范围造成 10 伤害</td><td>本体、分裂</td></tr>
+<tr><td>分裂特效</td><td>产生 2 个分裂子弹射向附近随机 2 个敌人，连锁次数默认 1（连锁次数 0 的子弹不能分裂）。分裂子弹伤害为 10，以相同方式计算是否有特效，其中一个分裂子弹携带连锁次数 -1，另一个连锁次数为 0。连锁次数 &gt; 0 不代表能分裂，母弹能分裂也不代表子弹可以，统一用特效概率计算。分裂子弹有独立外观。</td><td>本体、分裂</td></tr>
+<tr><td>结冰特效</td><td>造成结冰效果</td><td>本体、溅射、分裂</td></tr>
+<tr><td>燃烧特效</td><td>造成燃烧效果</td><td>本体、溅射、分裂</td></tr>
+</tbody></table></div>
+</section>
+<section class="card" id="section-5">
+<h2>5. 小怪</h2>
+<p class="empty">暂无内容</p>
+</section>
+<section class="card" id="section-6">
+<h2>6. 首领</h2>
+<p class="empty">暂无内容</p>
+</section>
+<section class="card" id="section-7">
+<h2>7. 名词解释</h2>
+<div class="table-wrap"><table><thead><tr><th>术语</th><th>解释</th></tr></thead><tbody>
+<tr><td>反弹</td><td>撞到房间墙壁的反弹。</td></tr>
+<tr><td>结冰</td><td><span class="mark mark-todo">？</span></td></tr>
+<tr><td>燃烧</td><td><span class="mark mark-todo">？</span></td></tr>
+</tbody></table></div>
+</section>
+<section class="card" id="section-8">
+<h2>8. 设计风格</h2>
+<ul>
+<li>少用提升攻速的设计，因为攻速能提供很高 dps 但无法支撑对等的视觉效果。</li>
+<li>少用伤害的乘法，多用加法，乘法设计叠加容易失控。</li>
+</ul>
+</section>
+
+    </main>
+  </div>
+  <footer class="footer">由 <code>design.md</code> 生成 · 只读视图</footer>
+</div>
+</body>
+</html>

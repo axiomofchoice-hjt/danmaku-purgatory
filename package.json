@@ -1,0 +1,13 @@
+{
+  "name": "shooter-design",
+  "private": true,
+  "version": "0.1.0",
+  "description": "游戏设计文档与只读可视化页面",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-design-page.mjs",
+    "serve": "node scripts/serve-design-page.mjs",
+    "dev": "node scripts/dev-design-page.mjs",
+    "start": "npm run build && npm run serve"
+  }
+}
