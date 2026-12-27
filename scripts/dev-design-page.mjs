@@ -9,10 +9,16 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const buildScript = resolve(root, 'scripts/build-design-page.mjs');
 const port = Number(process.env.PORT) || 8123;
 
+const { reload } = startDesignServer({ root, port, liveReload: true });
+
 let timer;
 function build() {
   const result = spawnSync(process.execPath, [buildScript], { stdio: 'inherit' });
-  if (result.status !== 0) console.error('[design] 构建失败');
+  if (result.status !== 0) {
+    console.error('[design] 构建失败');
+    return;
+  }
+  reload();
 }
 
 function scheduleBuild() {
@@ -21,9 +27,8 @@ function scheduleBuild() {
 }
 
 build();
-startDesignServer({ root, port });
 watch(root, (_event, filename) => {
   if (filename === 'design.md') scheduleBuild();
 });
 
-console.log('[design] 正在监听 design.md，改动后自动重新生成');
+console.log('[design] 正在监听 design.md，改动后自动重新生成并刷新页面');

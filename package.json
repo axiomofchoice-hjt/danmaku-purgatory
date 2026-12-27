@@ -8,6 +8,6 @@
     "build": "node scripts/build-design-page.mjs",
     "serve": "node scripts/serve-design-page.mjs",
     "dev": "node scripts/dev-design-page.mjs",
-    "start": "npm run build && npm run serve"
+    "start": "npm run dev"
   }
 }

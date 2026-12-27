@@ -155,10 +155,10 @@ tbody tr:hover td:first-child { background: var(--row-hover); }
 <li><a href="#section-12">2.4. 不定攻速</a></li>
 </ol></li>
 <li><a href="#section-3">3. 模块</a><ol>
-<li><a href="#section-13">特效类</a></li>
-<li><a href="#section-14">持久类</a></li>
-<li><a href="#section-15">其他</a></li>
-<li><a href="#section-16">风险类</a></li>
+<li><a href="#section-13">3.1. 特效类</a></li>
+<li><a href="#section-14">3.2. 持久类</a></li>
+<li><a href="#section-15">3.3. 其他</a></li>
+<li><a href="#section-16">3.4. 风险类</a></li>
 </ol></li>
 <li><a href="#section-4">4. 特效</a></li>
 <li><a href="#section-5">5. 小怪</a></li>
@@ -216,7 +216,7 @@ tbody tr:hover td:first-child { background: var(--row-hover); }
 </section>
 <section class="card" id="section-3">
 <h2>3. 模块</h2>
-<h3 id="section-13">特效类</h3>
+<h3 id="section-13">3.1. 特效类</h3>
 <div class="table-wrap"><table><thead><tr><th>模块</th><th>效果</th><th>升级</th><th>备注</th></tr></thead><tbody>
 <tr><td>暴击强化</td><td>暴击特效伤害 +50%</td><td>+100%</td><td><span class="mark mark-none">—</span></td></tr>
 <tr><td>溅射强化</td><td>溅射特效半径 +50%，伤害 +50%</td><td>半径 +100%，伤害 +100%</td><td><span class="mark mark-none">—</span></td></tr>
@@ -225,10 +225,10 @@ tbody tr:hover td:first-child { background: var(--row-hover); }
 <tr><td>燃烧强化</td><td>燃烧效果增强</td><td>进一步增强</td><td><span class="mark mark-none">—</span></td></tr>
 <tr><td>概率强化</td><td>特效概率变为 1.5 倍</td><td>2 倍</td><td><span class="mark mark-none">—</span></td></tr>
 </tbody></table></div>
-<h3 id="section-14">持久类</h3>
+<h3 id="section-14">3.2. 持久类</h3>
 <div class="table-wrap"><table><thead><tr><th>模块</th><th>效果</th><th>升级</th><th>备注</th></tr></thead><tbody>
 <tr><td>生命</td><td>增加生命上限</td><td><span class="mark mark-none">—</span></td><td><span class="mark mark-none">—</span></td></tr>
-<tr><td>战斗回血</td><td>战斗结束恢复一定生命</td><td><span class="mark mark-none">—</span></td><td>不可触发溢流</td></tr>
+<tr><td>脱战恢复</td><td>战斗结束恢复一定生命</td><td><span class="mark mark-none">—</span></td><td>不可触发溢流</td></tr>
 <tr><td>护盾强化</td><td>增加护盾上限</td><td><span class="mark mark-none">—</span></td><td><span class="mark mark-none">—</span></td></tr>
 <tr><td>减速场</td><td>附近范围敌人的子弹减速</td><td><span class="mark mark-none">—</span></td><td><span class="mark mark-none">—</span></td></tr>
 <tr><td>溢流</td><td>治疗溢出的一半转换为最大生命值</td><td><span class="mark mark-none">—</span></td><td><span class="mark mark-none">—</span></td></tr>
@@ -236,7 +236,7 @@ tbody tr:hover td:first-child { background: var(--row-hover); }
 <tr><td><span class="mark mark-todo">？</span></td><td>护盾破碎的溢出伤害不传递到生命值，护盾破碎时大范围消除敌方子弹。cd 10 秒。</td><td><span class="mark mark-none">—</span></td><td><span class="mark mark-none">—</span></td></tr>
 <tr><td><span class="mark mark-todo">？</span></td><td>闪避动作立即恢复少量护盾</td><td><span class="mark mark-none">—</span></td><td><span class="mark mark-none">—</span></td></tr>
 </tbody></table></div>
-<h3 id="section-15">其他</h3>
+<h3 id="section-15">3.3. 其他</h3>
 <div class="table-wrap"><table><thead><tr><th>模块</th><th>效果</th><th>升级</th><th>备注</th></tr></thead><tbody>
 <tr><td>闪避连发</td><td>闪避刷新武器开火 cd，闪避后 1s 内第一次开火会快速射击两次，间隔 0.15s，对攻速 0.15s 内的武器无效。</td><td>快速射击 3 次</td><td><strong>低攻速武器收益最高</strong></td></tr>
 <tr><td>穿透反弹</td><td>子弹穿透次数 +1，反弹次数 +1</td><td>穿透次数 +2，反弹次数 +2</td><td><span class="mark mark-none">—</span></td></tr>
@@ -249,7 +249,7 @@ tbody tr:hover td:first-child { background: var(--row-hover); }
 <tr><td><span class="mark mark-todo">？</span></td><td>近战武器伤害 +50%。</td><td>+100%</td><td><span class="mark mark-none">—</span></td></tr>
 <tr><td>地毯轰炸</td><td>战斗期间每 15s 召唤一次地毯轰炸。</td><td><span class="mark mark-none">—</span></td><td><span class="mark mark-none">—</span></td></tr>
 </tbody></table></div>
-<h3 id="section-16">风险类</h3>
+<h3 id="section-16">3.4. 风险类</h3>
 <div class="table-wrap"><table><thead><tr><th>模块</th><th>效果</th><th>升级</th><th>备注</th></tr></thead><tbody>
 <tr><td>闪烁</td><td>闪避 cd 减少，没有无敌帧，立刻出现在目标位置。</td><td><span class="mark mark-none">—</span></td><td><span class="mark mark-none">—</span></td></tr>
 <tr><td><span class="mark mark-todo">？</span></td><td>战斗时护盾无法恢复，护盾值乘 2。</td><td><span class="mark mark-none">—</span></td><td><span class="mark mark-none">—</span></td></tr>
