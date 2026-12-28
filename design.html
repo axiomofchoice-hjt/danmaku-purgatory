@@ -150,17 +150,18 @@ tbody tr:hover td:first-child { background: var(--row-hover); }
 <div class="toc-title">目录</div>
 <ol class="toc-list">
 <li><a href="#section-1">1. 简介</a></li>
-<li><a href="#section-2">2. 武器<span class="toc-count">30</span></a><ol>
+<li><a href="#section-2">2. 武器<span class="toc-count">29</span></a><ol>
 <li><a href="#section-9">2.1. 中等攻速</a></li>
 <li><a href="#section-10">2.2. 高攻速</a></li>
 <li><a href="#section-11">2.3. 低攻速</a></li>
 <li><a href="#section-12">2.4. 不定攻速</a></li>
 </ol></li>
-<li><a href="#section-3">3. 模块<span class="toc-count">27</span></a><ol>
+<li><a href="#section-3">3. 模块<span class="toc-count">29</span></a><ol>
 <li><a href="#section-13">3.1. 特效类</a></li>
 <li><a href="#section-14">3.2. 持久类</a></li>
 <li><a href="#section-15">3.3. 其他</a></li>
 <li><a href="#section-16">3.4. 风险类</a></li>
+<li><a href="#section-17">3.5. 主动类</a></li>
 </ol></li>
 <li><a href="#section-4">4. 特效</a></li>
 <li><a href="#section-5">5. 小怪</a></li>
@@ -180,7 +181,7 @@ tbody tr:hover td:first-child { background: var(--row-hover); }
 <p>角色有闪避，闪避时和闪避后的 0.2s 处于无敌帧。</p>
 </section>
 <section class="card" id="section-2">
-<h2>2. 武器<span class="count-badge" title="条目数">30</span></h2>
+<h2>2. 武器<span class="count-badge" title="条目数">29</span></h2>
 <blockquote><p>参考DPS = 本体 + 特效。本体 = 伤害 × 攻速 × 弹丸数；暴击 = 本体 × 特效概率；溅射 = 攻速 × 弹丸数 × 特效概率 × 10（按单目标计）；无特效记 0。 弹丸数未定且无多发机制时按 1 发计；特殊机制不计入；其他特效或数据不足时写 ？。</p></blockquote>
 <h3 id="section-9">2.1. 中等攻速</h3>
 <div class="table-wrap"><table><thead><tr><th>武器</th><th>伤害</th><th>攻速（次/s）</th><th>弹丸数</th><th>参考DPS</th><th>特效</th><th>特效概率</th><th>机制</th></tr></thead><tbody>
@@ -196,7 +197,6 @@ tbody tr:hover td:first-child { background: var(--row-hover); }
 <tr><td>三叉戟</td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td>？ + ？</td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td>每 5 次射击有一次左右小角度发射各 1 发相同子弹。</td></tr>
 <tr><td>掠食者</td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td>？ + ？</td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td>按开火键 4 次（及以上）射击后松开时，会均匀散射 3 个追踪弹，最远两颗夹角 90 度，7 伤无特效。</td></tr>
 <tr><td>折镜</td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td>？ + ？</td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td>激光武器，攻击目标的随机角度折射 6 道激光。</td></tr>
-<tr><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td>？ + ？</td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td>按开火键 4 次（及以上）射击后松开时，前进方向（非射击方向）生成一道冲击波，造成伤害击退并消除子弹。</td></tr>
 <tr><td>泡泡枪</td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td>？ + ？</td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td>有射程，发射多个气泡减速并停留。</td></tr>
 <tr><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td>？ + ？</td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td>发射会爆炸的子弹。</td></tr>
 <tr><td>裂变</td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td>？ + ？</td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td>子弹命中后分裂成 10 个小子弹。</td></tr>
@@ -226,7 +226,7 @@ tbody tr:hover td:first-child { background: var(--row-hover); }
 </tbody></table></div>
 </section>
 <section class="card" id="section-3">
-<h2>3. 模块<span class="count-badge" title="条目数">27</span></h2>
+<h2>3. 模块<span class="count-badge" title="条目数">29</span></h2>
 <h3 id="section-13">3.1. 特效类</h3>
 <div class="table-wrap"><table><thead><tr><th>模块</th><th>效果</th><th>升级</th><th>备注</th></tr></thead><tbody>
 <tr><td>暴击强化</td><td>暴击特效伤害 +50%</td><td>+100%</td><td><span class="mark mark-none">—</span></td></tr>
@@ -265,6 +265,12 @@ tbody tr:hover td:first-child { background: var(--row-hover); }
 <tr><td>闪烁</td><td>闪避 cd 减少，没有无敌帧，立刻出现在目标位置。</td><td><span class="mark mark-none">—</span></td><td><span class="mark mark-none">—</span></td></tr>
 <tr><td><span class="mark mark-todo">？</span></td><td>战斗时护盾无法恢复，护盾值乘 2。</td><td><span class="mark mark-none">—</span></td><td><span class="mark mark-none">—</span></td></tr>
 <tr><td>重型装甲</td><td>体积增大，血量和护盾获得提升。</td><td><span class="mark mark-none">—</span></td><td><span class="mark mark-none">—</span></td></tr>
+</tbody></table></div>
+<h3 id="section-17">3.5. 主动类</h3>
+<p>提供一个按钮触发模块功能，只有一个槽位。</p>
+<div class="table-wrap"><table><thead><tr><th>模块</th><th>效果</th><th>升级</th><th>备注</th></tr></thead><tbody>
+<tr><td>回满状态</td><td>回满状态</td><td><span class="mark mark-none">—</span></td><td>只能用两次</td></tr>
+<tr><td>冲击波</td><td>移动方向释放冲击波</td><td><span class="mark mark-none">—</span></td><td><span class="mark mark-none">—</span></td></tr>
 </tbody></table></div>
 </section>
 <section class="card" id="section-4">
