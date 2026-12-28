@@ -58,6 +58,26 @@ function renderTable(tableLines) {
   return `<div class="table-wrap"><table><thead><tr>${headHtml}</tr></thead><tbody>\n${bodyHtml}\n</tbody></table></div>\n`;
 }
 
+function countTableRows(blockLines) {
+  let count = 0;
+  for (let i = 0; i < blockLines.length; i += 1) {
+    if (!blockLines[i].trim().startsWith('|')) continue;
+    const tableLines = [];
+    while (i < blockLines.length && blockLines[i].trim().startsWith('|')) {
+      tableLines.push(blockLines[i]);
+      i += 1;
+    }
+    i -= 1;
+    const rows = tableLines.map(splitRow);
+    let body = rows.slice(1);
+    if (body.length > 0 && body[0].length > 0 && body[0].every((cell) => /^:?-{3,}:?$/.test(cell))) {
+      body = body.slice(1);
+    }
+    count += body.length;
+  }
+  return count;
+}
+
 const HEADING_RE = /^(#{3,6})\s+(.+?)\s*$/;
 const QUOTE_RE = /^\s*> ?/;
 const LIST_RE = /^\s*[-*]\s+/;
@@ -164,10 +184,19 @@ function firstParagraph(blockLines) {
 const preambleHtml = renderBlocks(preamble, []);
 const subtitle = (sections.length > 0 && firstParagraph(sections[0].lines)) || '游戏设计文档';
 
+// 武器 / 模块章节标题旁显示条目数，随 design.md 的表格行数自动更新。
+function sectionCount(section) {
+  if (!/武器|模块/.test(section.text)) return null;
+  const count = countTableRows(section.lines);
+  return count > 0 ? count : null;
+}
+
 let sectionsHtml = '';
 for (const section of sections) {
   const body = renderBlocks(section.lines, section.children).trim();
-  sectionsHtml += `<section class="card" id="${section.id}">\n<h2>${inline(section.text)}</h2>\n${body || '<p class="empty">暂无内容</p>'}\n</section>\n`;
+  const count = sectionCount(section);
+  const badge = count === null ? '' : `<span class="count-badge" title="条目数">${count}</span>`;
+  sectionsHtml += `<section class="card" id="${section.id}">\n<h2>${inline(section.text)}${badge}</h2>\n${body || '<p class="empty">暂无内容</p>'}\n</section>\n`;
 }
 
 const tocItems = sections
@@ -177,7 +206,9 @@ const tocItems = sections
           .map((child) => `<li><a href="#${child.id}">${inline(child.text)}</a></li>`)
           .join('\n')}\n</ol>`
       : '';
-    return `<li><a href="#${section.id}">${inline(section.text)}</a>${children}</li>`;
+    const count = sectionCount(section);
+    const countHtml = count === null ? '' : `<span class="toc-count">${count}</span>`;
+    return `<li><a href="#${section.id}">${inline(section.text)}${countHtml}</a>${children}</li>`;
   })
   .join('\n');
 
@@ -256,7 +287,8 @@ body {
 .toc-title { padding: 0 8px 8px; color: var(--ink-faint); font-size: 11px; font-weight: 700; letter-spacing: 0.14em; }
 .toc ol { margin: 0; padding: 0; list-style: none; }
 .toc ol ol { margin: 2px 0 8px; padding-left: 9px; border-left: 1px solid var(--line); }
-.toc a { display: block; padding: 5px 8px; border-radius: 7px; color: var(--ink-soft); font-size: 13px; line-height: 1.45; text-decoration: none; transition: background-color 0.15s ease, color 0.15s ease; }
+.toc a { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 8px; border-radius: 7px; color: var(--ink-soft); font-size: 13px; line-height: 1.45; text-decoration: none; transition: background-color 0.15s ease, color 0.15s ease; }
+.toc-count { color: var(--ink-faint); font-size: 11px; font-weight: 600; }
 .toc a:hover { background: var(--accent-soft); color: var(--accent); }
 .toc > .toc-list > li > a { color: var(--ink); font-weight: 600; }
 .content { min-width: 0; }
@@ -266,6 +298,7 @@ code { padding: 1px 5px; border-radius: 5px; background: var(--code-bg); color: 
 .card { margin: 0 0 18px; padding: 20px 22px 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); box-shadow: var(--shadow); scroll-margin-top: 20px; }
 .card h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; color: var(--ink); font-size: 20px; line-height: 1.3; letter-spacing: 0.01em; }
 .card h2::before { content: ""; flex: 0 0 auto; width: 4px; height: 1.1em; border-radius: 2px; background: var(--accent); }
+.count-badge { display: inline-flex; align-items: center; padding: 1px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 700; line-height: 1.7; }
 .card h3 { margin: 22px 0 10px; color: var(--ink); font-size: 15px; line-height: 1.4; letter-spacing: 0.01em; scroll-margin-top: 20px; }
 .card p { margin: 0 0 10px; color: var(--ink); line-height: 1.75; }
 .card p:last-child { margin-bottom: 0; }
