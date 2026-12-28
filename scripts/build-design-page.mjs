@@ -44,6 +44,135 @@ function splitRow(line) {
     .map((cell) => cell.trim());
 }
 
+// ---- 参考 DPS ----
+// 生成页面时按武器表的伤害、攻速、弹丸数、特效和特效概率计算。
+// 只计暴击、溅射、燃烧；燃烧假设无限持续。相关数值从 design.md 第 4 / 7 节的表格读取。
+function findTableRow(firstCell) {
+  for (const line of lines) {
+    if (!line.trim().startsWith('|')) continue;
+    const cells = splitRow(line);
+    if (cells[0] === firstCell) return cells;
+  }
+  return null;
+}
+
+function readRuleNumber(pattern, text, label) {
+  const match = pattern.exec(text ?? '');
+  const value = match ? Number(match[1]) : NaN;
+  if (!Number.isFinite(value)) {
+    throw new Error(`无法从 design.md 读取${label}，请检查对应表格的写法`);
+  }
+  return value;
+}
+
+const DPS_RULES = (() => {
+  const critRow = findTableRow('暴击特效');
+  const splashRow = findTableRow('溅射特效');
+  const burnRow = findTableRow('燃烧');
+  const critBonus = readRuleNumber(/额外造成\s*(\d+(?:\.\d+)?)\s*倍/, critRow?.[1], '暴击倍率');
+  const splashDamage = readRuleNumber(/造成\s*(\d+(?:\.\d+)?)\s*伤害/, splashRow?.[1], '溅射伤害');
+  const burnInterval = readRuleNumber(/每\s*(\d+(?:\.\d+)?)\s*秒/, burnRow?.[1], '燃烧间隔');
+  const burnDamage = readRuleNumber(
+    /每\s*\d+(?:\.\d+)?\s*秒受到一次\s*(\d+(?:\.\d+)?)\s*伤害/,
+    burnRow?.[1],
+    '燃烧伤害',
+  );
+  return { critBonus, splashDamage, burnDps: burnDamage / burnInterval };
+})();
+
+function isUnknownCell(value) {
+  const text = value.trim();
+  return text === '？' || text === '?';
+}
+
+function isNoneCell(value) {
+  const text = value.trim();
+  return text === '—' || text === '-' || text === '无';
+}
+
+function parseNumberCell(value) {
+  const text = value.trim();
+  return /^-?\d+(?:\.\d+)?$/.test(text) ? Number(text) : null;
+}
+
+function parsePercentCell(value) {
+  const match = /^(\d+(?:\.\d+)?)%$/.exec(value.trim());
+  return match ? Number(match[1]) / 100 : null;
+}
+
+function formatNumber(value) {
+  return String(Math.round(value * 100) / 100);
+}
+
+function weaponTableLayout(header) {
+  const damage = header.indexOf('伤害');
+  const rate = header.findIndex((cell) => cell.startsWith('攻速'));
+  const pellets = header.findIndex((cell) => cell.startsWith('弹丸数'));
+  const effect = header.indexOf('特效');
+  const chance = header.indexOf('特效概率');
+  if (
+    header.some((cell) => /参考\s*DPS/.test(cell)) ||
+    damage < 0 ||
+    rate < 0 ||
+    pellets < 0 ||
+    effect < 0 ||
+    chance < 0
+  ) {
+    return null;
+  }
+  return { damage, rate, pellets, effect, chance, insertAt: chance + 1 };
+}
+
+function referenceDps(row, layout) {
+  const cell = (index) => (row[index] ?? '').trim();
+  const damageText = cell(layout.damage);
+  const rateText = cell(layout.rate);
+  const pelletsText = cell(layout.pellets);
+  const effectText = cell(layout.effect);
+  const chanceText = cell(layout.chance);
+
+  const damage = isUnknownCell(damageText) ? null : parseNumberCell(damageText);
+  const rate = isUnknownCell(rateText) ? null : parseNumberCell(rateText);
+  // 弹丸数未定且无多发机制时按 1 发计。
+  const pellets = isUnknownCell(pelletsText) ? 1 : parseNumberCell(pelletsText);
+  const base = damage !== null && rate !== null && pellets !== null ? damage * rate * pellets : null;
+
+  let effectTotal = 0;
+  let effectUnknown = false;
+
+  if (isUnknownCell(effectText)) {
+    effectUnknown = true;
+  } else if (!isNoneCell(effectText)) {
+    const effects = effectText
+      .split(/[、,，]/)
+      .map((name) => name.trim())
+      .filter(Boolean);
+    const hasCrit = effects.includes('暴击');
+    const hasSplash = effects.includes('溅射');
+    const hasBurn = effects.includes('燃烧');
+    const chance = isUnknownCell(chanceText)
+      ? null
+      : (parsePercentCell(chanceText) ?? (isNoneCell(chanceText) ? 0 : null));
+
+    if (hasCrit) {
+      if (chance === null || base === null) effectUnknown = true;
+      else effectTotal += base * chance * DPS_RULES.critBonus;
+    }
+    if (hasSplash) {
+      if (chance === null || rate === null || pellets === null) effectUnknown = true;
+      else effectTotal += rate * pellets * chance * DPS_RULES.splashDamage;
+    }
+    if (hasBurn && chance !== 0) {
+      // 有燃烧就假设无限持续：不按概率折算，直接计燃烧每秒伤害。
+      effectTotal += DPS_RULES.burnDps;
+    }
+  }
+
+  const baseText = base === null ? '？' : formatNumber(base);
+  const effectTextOut = effectUnknown ? '？' : formatNumber(effectTotal);
+  return `${baseText} + ${effectTextOut}`;
+}
+
 function renderTable(tableLines) {
   const rows = tableLines.map(splitRow);
   const header = rows[0] ?? [];
@@ -51,7 +180,25 @@ function renderTable(tableLines) {
   if (body.length > 0 && body[0].length > 0 && body[0].every((cell) => /^:?-{3,}:?$/.test(cell))) {
     body = body.slice(1);
   }
-  const headHtml = header.map((cell) => `<th>${inline(cell)}</th>`).join('');
+
+  let headColumns = header;
+  const layout = weaponTableLayout(header);
+  if (layout) {
+    headColumns = [...header];
+    headColumns.splice(layout.insertAt, 0, '参考 DPS');
+    body = body.map((row) => {
+      const cells = [...row];
+      cells.splice(layout.insertAt, 0, referenceDps(row, layout));
+      return cells;
+    });
+  }
+
+  const headHtml = headColumns
+    .map((cell) => {
+      const title = cell === '参考 DPS' ? ' title="页面生成时自动计算，只计暴击、溅射、燃烧；燃烧假设无限持续"' : '';
+      return `<th${title}>${inline(cell)}</th>`;
+    })
+    .join('');
   const bodyHtml = body
     .map((row) => `<tr>${row.map((cell) => `<td>${renderCell(cell)}</td>`).join('')}</tr>`)
     .join('\n');
