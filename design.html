@@ -151,23 +151,24 @@ tbody tr:hover td:first-child { background: var(--row-hover); }
 <ol class="toc-list">
 <li><a href="#section-1">1. 简介</a></li>
 <li><a href="#section-2">2. 武器<span class="toc-count">29</span></a><ol>
-<li><a href="#section-9">2.1. 中等攻速</a></li>
-<li><a href="#section-10">2.2. 高攻速</a></li>
-<li><a href="#section-11">2.3. 低攻速</a></li>
-<li><a href="#section-12">2.4. 不定攻速</a></li>
+<li><a href="#section-10">2.1. 中等攻速</a></li>
+<li><a href="#section-11">2.2. 高攻速</a></li>
+<li><a href="#section-12">2.3. 低攻速</a></li>
+<li><a href="#section-13">2.4. 不定攻速</a></li>
 </ol></li>
 <li><a href="#section-3">3. 模块<span class="toc-count">30</span></a><ol>
-<li><a href="#section-13">3.1. 特效类</a></li>
-<li><a href="#section-14">3.2. 持久类</a></li>
-<li><a href="#section-15">3.3. 其他</a></li>
-<li><a href="#section-16">3.4. 风险类</a></li>
-<li><a href="#section-17">3.5. 主动类</a></li>
+<li><a href="#section-14">3.1. 特效类</a></li>
+<li><a href="#section-15">3.2. 持久类</a></li>
+<li><a href="#section-16">3.3. 其他</a></li>
+<li><a href="#section-17">3.4. 风险类</a></li>
+<li><a href="#section-18">3.5. 主动类</a></li>
 </ol></li>
 <li><a href="#section-4">4. 特效</a></li>
 <li><a href="#section-5">5. 小怪</a></li>
 <li><a href="#section-6">6. 首领</a></li>
 <li><a href="#section-7">7. 名词解释</a></li>
 <li><a href="#section-8">8. 设计风格</a></li>
+<li><a href="#section-9">9. 取值参考</a></li>
 </ol>
 </nav>
     </aside>
@@ -187,7 +188,7 @@ tbody tr:hover td:first-child { background: var(--row-hover); }
 <li>起始武器脉冲枪。</li>
 <li>DPS：低档武器 10-19，中档武器 20-49，顶级武器 50-100。</li>
 </ul>
-<h3 id="section-9">2.1. 中等攻速</h3>
+<h3 id="section-10">2.1. 中等攻速</h3>
 <div class="table-wrap"><table><thead><tr><th>武器</th><th>伤害</th><th>攻速（次/s）</th><th>弹丸数</th><th>特效</th><th>特效概率</th><th title="页面生成时自动计算，只计暴击、溅射、燃烧；燃烧假设无限持续">参考 DPS</th><th>机制</th></tr></thead><tbody>
 <tr><td>脉冲枪</td><td>4</td><td>3</td><td>1</td><td>暴击</td><td>25%</td><td>12 + 3</td><td><span class="mark mark-none">—</span></td></tr>
 <tr><td>双管脉冲枪</td><td>4</td><td>3</td><td>2</td><td>暴击</td><td>25%</td><td>24 + 6</td><td><span class="mark mark-none">—</span></td></tr>
@@ -207,7 +208,7 @@ tbody tr:hover td:first-child { background: var(--row-hover); }
 <tr><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td>？ + ？</td><td>全方向均匀射出的 10 发子弹，可反弹 3 次。</td></tr>
 <tr><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td>？ + ？</td><td>子弹锁定目标，中等射程。</td></tr>
 </tbody></table></div>
-<h3 id="section-10">2.2. 高攻速</h3>
+<h3 id="section-11">2.2. 高攻速</h3>
 <div class="table-wrap"><table><thead><tr><th>武器</th><th>伤害</th><th>攻速（次/s）</th><th>弹丸数</th><th>特效</th><th>特效概率</th><th title="页面生成时自动计算，只计暴击、溅射、燃烧；燃烧假设无限持续">参考 DPS</th><th>机制</th></tr></thead><tbody>
 <tr><td>冲锋枪</td><td>2</td><td>10</td><td><span class="mark mark-todo">？</span></td><td>溅射</td><td>10%</td><td>20 + 4</td><td><span class="mark mark-none">—</span></td></tr>
 <tr><td>加特林</td><td>2</td><td>16</td><td><span class="mark mark-todo">？</span></td><td>溅射</td><td>10%</td><td>32 + 6.4</td><td><span class="mark mark-none">—</span></td></tr>
@@ -215,7 +216,7 @@ tbody tr:hover td:first-child { background: var(--row-hover); }
 <tr><td>熔炉</td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td>？ + ？</td><td>射击增加温度，不射击减少温度，温度条满了会停一段时间（过热），期间温度减到 0 并且角色周围有持续灼烧伤害。</td></tr>
 <tr><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td>？ + ？</td><td>按住开火键无法改变射击方向。</td></tr>
 </tbody></table></div>
-<h3 id="section-11">2.3. 低攻速</h3>
+<h3 id="section-12">2.3. 低攻速</h3>
 <div class="table-wrap"><table><thead><tr><th>武器</th><th>伤害</th><th>攻速（次/s）</th><th>弹丸数</th><th>特效</th><th>特效概率</th><th title="页面生成时自动计算，只计暴击、溅射、燃烧；燃烧假设无限持续">参考 DPS</th><th>机制</th></tr></thead><tbody>
 <tr><td>狙击枪</td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td>？ + ？</td><td><span class="mark mark-todo">？</span></td></tr>
 <tr><td>轨道炮</td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td>？ + ？</td><td><span class="mark mark-todo">？</span></td></tr>
@@ -223,7 +224,7 @@ tbody tr:hover td:first-child { background: var(--row-hover); }
 <tr><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td>？ + ？</td><td>杀死敌人生成一个炮台，保留最近生成的 3 个。</td></tr>
 <tr><td>激光枪</td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td>？ + ？</td><td><span class="mark mark-todo">？</span></td></tr>
 </tbody></table></div>
-<h3 id="section-12">2.4. 不定攻速</h3>
+<h3 id="section-13">2.4. 不定攻速</h3>
 <div class="table-wrap"><table><thead><tr><th>武器</th><th>伤害</th><th>攻速（次/s）</th><th>弹丸数</th><th>特效</th><th>特效概率</th><th title="页面生成时自动计算，只计暴击、溅射、燃烧；燃烧假设无限持续">参考 DPS</th><th>机制</th></tr></thead><tbody>
 <tr><td>回响者</td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td>？ + ？</td><td>子弹追踪，击中敌人后收回才能下一次射击，有攻速上限。可知距离越近攻速越快。</td></tr>
 <tr><td>轨道球</td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td>？ + ？</td><td>3 个球环绕玩家，按开火键扩大半径，近战武器。</td></tr>
@@ -231,7 +232,7 @@ tbody tr:hover td:first-child { background: var(--row-hover); }
 </section>
 <section class="card" id="section-3">
 <h2>3. 模块<span class="count-badge" title="条目数">30</span></h2>
-<h3 id="section-13">3.1. 特效类</h3>
+<h3 id="section-14">3.1. 特效类</h3>
 <div class="table-wrap"><table><thead><tr><th>模块</th><th>效果</th><th>升级</th><th>备注</th></tr></thead><tbody>
 <tr><td>暴击强化</td><td>暴击特效伤害 +50%</td><td>+100%</td><td><span class="mark mark-none">—</span></td></tr>
 <tr><td>溅射强化</td><td>溅射特效半径 +50%，伤害 +50%</td><td>半径 +100%，伤害 +100%</td><td><span class="mark mark-none">—</span></td></tr>
@@ -241,10 +242,10 @@ tbody tr:hover td:first-child { background: var(--row-hover); }
 <tr><td>概率强化</td><td>特效概率变为 1.5 倍</td><td>2 倍</td><td><span class="mark mark-none">—</span></td></tr>
 <tr><td>特效律动</td><td>触发特效后 2 秒内，特效伤害 +1（包括本次触发），最多叠加 6 层。</td><td><span class="mark mark-none">—</span></td><td><span class="mark mark-none">—</span></td></tr>
 </tbody></table></div>
-<h3 id="section-14">3.2. 持久类</h3>
+<h3 id="section-15">3.2. 持久类</h3>
 <div class="table-wrap"><table><thead><tr><th>模块</th><th>效果</th><th>升级</th><th>备注</th></tr></thead><tbody>
 <tr><td>生命强化</td><td>增加生命上限</td><td><span class="mark mark-none">—</span></td><td><span class="mark mark-none">—</span></td></tr>
-<tr><td>脱战恢复</td><td>战斗结束恢复一定生命</td><td><span class="mark mark-none">—</span></td><td>不可触发溢流</td></tr>
+<tr><td>脱战恢复</td><td>战斗房的战斗结束恢复一定生命</td><td><span class="mark mark-none">—</span></td><td>不可触发溢流</td></tr>
 <tr><td>护盾强化</td><td>增加护盾上限</td><td><span class="mark mark-none">—</span></td><td><span class="mark mark-none">—</span></td></tr>
 <tr><td>减速场</td><td>附近范围敌人的子弹减速</td><td><span class="mark mark-none">—</span></td><td><span class="mark mark-none">—</span></td></tr>
 <tr><td>溢流</td><td>治疗溢出的一半转换为最大生命值</td><td><span class="mark mark-none">—</span></td><td><span class="mark mark-none">—</span></td></tr>
@@ -252,9 +253,9 @@ tbody tr:hover td:first-child { background: var(--row-hover); }
 <tr><td>碎盾屏障</td><td>护盾破碎的溢出伤害不传递到生命值，护盾破碎时大范围消除敌方子弹。cd 10 秒。</td><td><span class="mark mark-none">—</span></td><td><span class="mark mark-none">—</span></td></tr>
 <tr><td>闪避回盾</td><td>闪避动作立即恢复少量护盾</td><td><span class="mark mark-none">—</span></td><td><span class="mark mark-none">—</span></td></tr>
 </tbody></table></div>
-<h3 id="section-15">3.3. 其他</h3>
+<h3 id="section-16">3.3. 其他</h3>
 <div class="table-wrap"><table><thead><tr><th>模块</th><th>效果</th><th>升级</th><th>备注</th></tr></thead><tbody>
-<tr><td>闪避连发</td><td>闪避刷新武器开火 cd，闪避后 1s 内第一次开火会快速射击两次，间隔 0.15s，对攻速 0.15s 内的武器无效。</td><td>快速射击 3 次</td><td><strong>低攻速武器收益最高</strong></td></tr>
+<tr><td>闪避连发</td><td>闪避刷新武器开火 cd，闪避后 1s 内第一次开火会快速射击两次，间隔 0.15s，对射击间隔 0.15s 内的武器无效。</td><td>快速射击 3 次</td><td><strong>低攻速武器收益最高</strong></td></tr>
 <tr><td>穿透反弹</td><td>子弹穿透次数 +1，反弹次数 +1</td><td>穿透次数 +2，反弹次数 +2</td><td><span class="mark mark-none">—</span></td></tr>
 <tr><td>处决</td><td>处决血量小于等于 2 倍子弹伤害（包含暴击伤害）的敌人（子弹伤害结算后判断），对于首领是 4 倍。</td><td>小怪 3 倍，首领 6 倍</td><td><strong>高伤害子弹收益最高</strong></td></tr>
 <tr><td>浮游炮</td><td>浮游炮自主移动和射击敌人，不阻挡敌方子弹。</td><td><span class="mark mark-none">—</span></td><td><span class="mark mark-none">—</span></td></tr>
@@ -265,13 +266,13 @@ tbody tr:hover td:first-child { background: var(--row-hover); }
 <tr><td>近战专精</td><td>近战武器伤害 +50%。</td><td>+100%</td><td><span class="mark mark-none">—</span></td></tr>
 <tr><td>地毯轰炸</td><td>战斗期间每 15s 召唤一次地毯轰炸。</td><td><span class="mark mark-none">—</span></td><td><span class="mark mark-none">—</span></td></tr>
 </tbody></table></div>
-<h3 id="section-16">3.4. 风险类</h3>
+<h3 id="section-17">3.4. 风险类</h3>
 <div class="table-wrap"><table><thead><tr><th>模块</th><th>效果</th><th>升级</th><th>备注</th></tr></thead><tbody>
 <tr><td>闪烁</td><td>闪避 cd 减少，没有无敌帧，立刻出现在目标位置。</td><td><span class="mark mark-none">—</span></td><td><span class="mark mark-none">—</span></td></tr>
 <tr><td><span class="mark mark-todo">？</span></td><td>战斗时护盾无法恢复，护盾值乘 2。</td><td><span class="mark mark-none">—</span></td><td><span class="mark mark-none">—</span></td></tr>
 <tr><td>重型装甲</td><td>体积增大，血量和护盾获得提升。</td><td><span class="mark mark-none">—</span></td><td><span class="mark mark-none">—</span></td></tr>
 </tbody></table></div>
-<h3 id="section-17">3.5. 主动类</h3>
+<h3 id="section-18">3.5. 主动类</h3>
 <p>提供一个按钮触发模块功能，只有一个槽位。</p>
 <div class="table-wrap"><table><thead><tr><th>模块</th><th>效果</th><th>升级</th><th>备注</th></tr></thead><tbody>
 <tr><td><span class="mark mark-todo">？</span></td><td>回满状态</td><td><span class="mark mark-none">—</span></td><td>只能用两次</td></tr>
@@ -301,7 +302,7 @@ tbody tr:hover td:first-child { background: var(--row-hover); }
 <h2>7. 名词解释</h2>
 <div class="table-wrap"><table><thead><tr><th>术语</th><th>解释</th></tr></thead><tbody>
 <tr><td>反弹</td><td>撞到房间墙壁的反弹。</td></tr>
-<tr><td>结冰</td><td>敌人停止动作，所有动作推迟，持续 1 秒；对首领为 0.5 秒，且战斗中每过 15 秒持续时间除以 2。对结冰状态施加结冰时，取靠后的结束时间。</td></tr>
+<tr><td>结冰</td><td>敌人停止动作，所有动作推迟，持续 1 秒；对首领为 0.5 秒，且战斗中每过 15 秒持续时间除以 2。</td></tr>
 <tr><td>燃烧</td><td>敌人每 0.5 秒受到一次自适应伤害（初始 4），持续 3 秒（一共 6 次）。</td></tr>
 </tbody></table></div>
 </section>
@@ -310,6 +311,20 @@ tbody tr:hover td:first-child { background: var(--row-hover); }
 <ul>
 <li>少用提升攻速的设计，因为攻速能提供很高 dps 但无法支撑对等的视觉效果。</li>
 <li>少用伤害的乘法，多用加法，乘法设计叠加容易失控。</li>
+<li>同一种状态叠加取靠后的结束时间。</li>
+</ul>
+</section>
+<section class="card" id="section-9">
+<h2>9. 取值参考</h2>
+<ul>
+<li>单局时长 30-40 分钟。</li>
+<li>层数 3。</li>
+<li>每层 10-15 次战斗，1 个首领。</li>
+<li>常规战斗 30 秒。</li>
+<li>首领战斗 1 分钟。</li>
+<li>玩家 3-6 下致死。</li>
+<li>敌人被攻击 3 秒致死。</li>
+<li>武器机会每层 5-10 次。</li>
 </ul>
 </section>
 
