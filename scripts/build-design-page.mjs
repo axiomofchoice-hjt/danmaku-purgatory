@@ -73,7 +73,7 @@ const DPS_RULES = (() => {
   const splashDamage = readRuleNumber(/造成\s*(\d+(?:\.\d+)?)\s*伤害/, splashRow?.[1], '溅射伤害');
   const burnInterval = readRuleNumber(/每\s*(\d+(?:\.\d+)?)\s*秒/, burnRow?.[1], '燃烧间隔');
   const burnDamage = readRuleNumber(
-    /每\s*\d+(?:\.\d+)?\s*秒受到一次\s*(\d+(?:\.\d+)?)\s*伤害/,
+    /每\s*\d+(?:\.\d+)?\s*秒受到一次\s*自适应伤害（初始\s*(\d+(?:\.\d+)?)）|每\s*\d+(?:\.\d+)?\s*秒受到一次\s*(\d+(?:\.\d+)?)\s*伤害/,
     burnRow?.[1],
     '燃烧伤害',
   );
