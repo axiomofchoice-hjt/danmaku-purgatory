@@ -150,7 +150,7 @@ tbody tr:hover td:first-child { background: var(--row-hover); }
 <div class="toc-title">目录</div>
 <ol class="toc-list">
 <li><a href="#section-1">1. 简介</a></li>
-<li><a href="#section-2">2. 武器<span class="toc-count">29</span></a></li>
+<li><a href="#section-2">2. 武器<span class="toc-count">30</span></a></li>
 <li><a href="#section-3">3. 模块<span class="toc-count">30</span></a></li>
 <li><a href="#section-4">4. 特效</a></li>
 <li><a href="#section-5">5. 小怪</a></li>
@@ -172,12 +172,13 @@ tbody tr:hover td:first-child { background: var(--row-hover); }
 <p>角色有闪避，闪避时和闪避后的 0.2s 处于无敌帧。</p>
 </section>
 <section class="card" id="section-2">
-<h2>2. 武器<span class="count-badge" title="条目数">29</span></h2>
+<h2>2. 武器<span class="count-badge" title="条目数">30</span></h2>
 <ul>
 <li>参考 DPS 由页面生成时自动计算，不在表格里手写。本体 = 伤害 × 攻速 × 弹丸数；只计暴击、溅射、燃烧：暴击 = 本体 × 特效概率；溅射 = 攻速 × 弹丸数 × 特效概率 × 溅射伤害（按单目标计）；燃烧 = 燃烧每秒伤害（有燃烧就假设无限持续，不按概率折算）；其他特效不计入。弹丸数未定且无多发机制时按 1 发计；数据不足显示 ？。</li>
 <li>起始武器脉冲枪。</li>
-<li>DPS：低档武器 10-25，中档武器 25-50，高档武器 50-100。</li>
+<li>DPS：低档武器 5-25，中档武器 25-50，高档武器 50-100。</li>
 <li>档位按参考 DPS 填写：低档 / 中档 / 高档；未定写 ？。</li>
+<li>备选名称：征服者、审判日。</li>
 </ul>
 <div class="table-wrap"><table><thead><tr><th>武器</th><th>档位</th><th>伤害</th><th>攻速（次/s）</th><th>弹丸数</th><th>特效</th><th>特效概率</th><th title="页面生成时自动计算，只计暴击、溅射、燃烧；燃烧假设无限持续">参考 DPS</th><th>机制</th><th>参考</th></tr></thead><tbody>
 <tr><td>脉冲枪</td><td>低档</td><td>4</td><td>3</td><td>1</td><td>暴击</td><td>25%</td><td>12 + 3</td><td><span class="mark mark-none">—</span></td><td>元气骑士沙漠之鹰：伤害 4，能量消耗 1，暴击率 10%，偏移 3；攻速 3 次/秒。</td></tr>
@@ -187,7 +188,7 @@ tbody tr:hover td:first-child { background: var(--row-hover); }
 <tr><td>冰霜脉冲枪</td><td>低档</td><td>4</td><td>3</td><td>1</td><td>结冰</td><td>25%</td><td>12 + 0</td><td><span class="mark mark-none">—</span></td><td>元气骑士冰霜之鹰：伤害 4，能量消耗 1，暴击率 15%，偏移 5；攻速 3 次/秒，暴击附加冰冻。</td></tr>
 <tr><td>火焰脉冲枪</td><td>低档</td><td>4</td><td>3</td><td>1</td><td>燃烧</td><td>25%</td><td>12 + 8</td><td><span class="mark mark-none">—</span></td><td>元气骑士火焰之鹰：伤害 4，能量消耗 1，暴击率 25%，偏移 5；攻速 3 次/秒，暴击附加灼烧。</td></tr>
 <tr><td>弹射脉冲枪</td><td>低档</td><td>4</td><td>3</td><td>1</td><td><span class="mark mark-none">—</span></td><td><span class="mark mark-none">—</span></td><td>12 + 0</td><td>穿透 1 次，反弹 1 次</td><td><span class="mark mark-todo">？</span></td></tr>
-<tr><td>方块枪</td><td><span class="mark mark-todo">？</span></td><td>3</td><td>3</td><td>1</td><td><span class="mark mark-none">—</span></td><td><span class="mark mark-none">—</span></td><td>9 + 0</td><td>无限穿透，反弹 4 次</td><td>元气骑士死亡之轮：伤害 3，能量消耗 2，暴击率 35%，偏移 8；攻速 3 次/秒，可穿透并弹射 4 次。</td></tr>
+<tr><td>方块枪</td><td>低档</td><td>3</td><td>3</td><td>1</td><td><span class="mark mark-none">—</span></td><td><span class="mark mark-none">—</span></td><td>9 + 0</td><td>无限穿透，反弹 4 次</td><td>元气骑士死亡之轮：伤害 3，能量消耗 2，暴击率 35%，偏移 8；攻速 3 次/秒，可穿透并弹射 4 次。</td></tr>
 <tr><td>突击步枪</td><td>低档</td><td>3</td><td>6</td><td>1</td><td>暴击</td><td>10%</td><td>18 + 1.8</td><td><span class="mark mark-none">—</span></td><td>元气骑士突击步枪：伤害 3，能量消耗 1，暴击率 10%，偏移 10；攻速 6 次/秒。</td></tr>
 <tr><td>三叉戟</td><td>低档</td><td>3</td><td>6</td><td>1</td><td>暴击</td><td>10%</td><td>18 + 1.8</td><td>每 4 次射击有一次左右小角度发射各 1 发子弹，数值外观和主子弹相同。</td><td><span class="mark mark-todo">？</span></td></tr>
 <tr><td>掠食者</td><td>低档</td><td>3</td><td>6</td><td>1</td><td>暴击</td><td>10%</td><td>18 + 1.8</td><td>按开火键 4 次（及以上）射击后松开时，会均匀散射 3 个追踪弹，最远两颗夹角 90 度，3 伤暴击 10%。</td><td>元气骑士强化突击步枪/强化突击步枪+：攻击 3（榴弹 6），能量消耗 1，暴击率 5%，偏移 5；攻速 6 次/秒；长按后松开，普通版追加 1 枚追踪榴弹，+ 版追加 2 枚（霰弹增强后增至 4 枚）。</td></tr>
@@ -209,6 +210,7 @@ tbody tr:hover td:first-child { background: var(--row-hover); }
 <tr><td><span class="mark mark-todo">？</span></td><td>中档</td><td>4</td><td>1</td><td>10</td><td><span class="mark mark-none">—</span></td><td><span class="mark mark-none">—</span></td><td>40 + 0</td><td>全方向均匀射出的 10 发子弹，可反弹 3 次。</td><td>元气骑士闪电法杖：伤害 4，能量消耗 4，暴击率 10%，偏移 0；攻速 1.5 次/秒，每次发射 13 枚粒子子弹，可弹射 3 次，电元素伤害。</td></tr>
 <tr><td>回响者</td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td>？ + ？</td><td>子弹追踪，击中敌人后收回才能下一次射击，有攻速上限。可知距离越近攻速越快。</td><td><span class="mark mark-todo">？</span></td></tr>
 <tr><td>轨道球</td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td>？ + ？</td><td>3 个球环绕玩家，按开火键扩大半径，角速度不变；近战武器。</td><td><span class="mark mark-todo">？</span></td></tr>
+<tr><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td>？ + ？</td><td>每 3 次攻击扣除 1 血量（血量为 1 时除外），扣除的血量会存起来，战斗结束恢复。</td><td><span class="mark mark-todo">？</span></td></tr>
 </tbody></table></div>
 </section>
 <section class="card" id="section-3">
