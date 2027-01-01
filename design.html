@@ -150,14 +150,20 @@ tbody tr:hover td:first-child { background: var(--row-hover); }
 <div class="toc-title">目录</div>
 <ol class="toc-list">
 <li><a href="#section-1">1. 简介</a></li>
-<li><a href="#section-2">2. 武器<span class="toc-count">30</span></a></li>
-<li><a href="#section-3">3. 模块<span class="toc-count">30</span></a></li>
-<li><a href="#section-4">4. 特效</a></li>
-<li><a href="#section-5">5. 小怪</a></li>
-<li><a href="#section-6">6. 首领</a></li>
-<li><a href="#section-7">7. 解释</a></li>
-<li><a href="#section-8">8. 设计风格</a></li>
-<li><a href="#section-9">9. 取值参考</a></li>
+<li><a href="#section-2">2. 角色</a></li>
+<li><a href="#section-3">3. 武器<span class="toc-count">30</span></a></li>
+<li><a href="#section-4">4. 模块<span class="toc-count">30</span></a></li>
+<li><a href="#section-5">5. 特效</a></li>
+<li><a href="#section-6">6. 小怪</a></li>
+<li><a href="#section-7">7. 首领</a></li>
+<li><a href="#section-8">8. 解释</a></li>
+<li><a href="#section-9">9. 设计风格</a></li>
+<li><a href="#section-10">10. 取值参考</a></li>
+<li><a href="#section-11">11. 操控</a><ol>
+<li><a href="#section-12">11.1. 键盘</a></li>
+<li><a href="#section-13">11.2. 手柄</a></li>
+<li><a href="#section-14">11.3. 触屏</a></li>
+</ol></li>
 </ol>
 </nav>
     </aside>
@@ -169,11 +175,26 @@ tbody tr:hover td:first-child { background: var(--row-hover); }
 <p>游戏名：弹幕炼狱 (Danmaku Purgatory)</p>
 <p>地牢肉鸽 + 俯视角弹幕射击游戏。目标：开源免费，体量为 50 元左右的单机游戏。</p>
 <p>本作整体参考《元气骑士》。</p>
-<p>角色有血量和护盾，护盾在一定时间内不受攻击就会缓慢恢复。</p>
-<p>角色有闪避，闪避时和闪避后的 0.2s 处于无敌帧。</p>
 </section>
 <section class="card" id="section-2">
-<h2>2. 武器<span class="count-badge" title="条目数">30</span></h2>
+<h2>2. 角色</h2>
+<p>初始 6 血量和 4 护盾。</p>
+<p>护盾：受伤时优先扣除，护盾减到 0 再扣血量。护盾不足以吸收的溢出伤害由血量承担。角色在 4 秒内不受攻击就会每秒恢复 1 护盾（第 4 秒立即恢复 1 点）。</p>
+<p>闪避：进入 0.5s 的不可选中，前 0.4s 向着按下时的移动方向（非瞄准方向）移动，移动距离（？）格；后 0.1s 可自由操控。cd 0.5s，冷却在不可选中之后开始 cd 计时。</p>
+<p>受击保护：角色受到攻击会进入 0.5s 的不可选中。</p>
+<p>参考（元气骑士）：</p>
+<ul>
+<li>游侠生命上限 5→6、护甲上限 3→4（升满 6 血、4 护甲）；护甲在受伤后 4 秒内未再受伤，之后每秒恢复 1 点。</li>
+<li>受击后 0.5 秒不可选中；不可选中期间受击判定框消失，无法被任何攻击命中、击退，也无法交互。</li>
+<li>游侠技能翻滚：0.5 秒不可选中，0.4 秒内向摇杆方向翻滚 5.13 格；翻滚期间摇杆不改变方向，翻滚结束后进入冷却（冷却随升级从 2.5 秒降到 0.5 秒）。没有摇杆输入时朝最后一次移动方向翻滚，本关从未移动时原地翻滚。</li>
+</ul>
+<p>参考（挺进地牢）：</p>
+<ul>
+<li>所有角色都有带无敌帧的翻滚；一次翻滚约 0.7 秒，前半段无敌，后半段仍锁定方向且不无敌。角色差异主要来自初始武器、初始道具和被动。</li>
+</ul>
+</section>
+<section class="card" id="section-3">
+<h2>3. 武器<span class="count-badge" title="条目数">30</span></h2>
 <ul>
 <li>参考 DPS 由页面生成时自动计算，不在表格里手写。本体 = 伤害 × 攻速 × 弹丸数；只计暴击、溅射、燃烧：暴击 = 本体 × 特效概率；溅射 = 攻速 × 弹丸数 × 特效概率 × 溅射伤害（按单目标计）；燃烧 = 燃烧每秒伤害（有燃烧就假设无限持续，不按概率折算）；其他特效不计入。弹丸数未定且无多发机制时按 1 发计；数据不足显示 ？。</li>
 <li>起始武器脉冲枪。</li>
@@ -214,8 +235,8 @@ tbody tr:hover td:first-child { background: var(--row-hover); }
 <tr><td>饮血剑</td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td><span class="mark mark-todo">？</span></td><td>？ + ？</td><td>每 3 次攻击扣除 1 血量（血量为 1 时除外），扣除的血量会存起来，战斗结束恢复。近战武器。</td><td><span class="mark mark-todo">？</span></td></tr>
 </tbody></table></div>
 </section>
-<section class="card" id="section-3">
-<h2>3. 模块<span class="count-badge" title="条目数">30</span></h2>
+<section class="card" id="section-4">
+<h2>4. 模块<span class="count-badge" title="条目数">30</span></h2>
 <div class="table-wrap"><table><thead><tr><th>模块</th><th>分类</th><th>效果</th><th>升级</th><th>备注</th></tr></thead><tbody>
 <tr><td>暴击强化</td><td>特效类</td><td>暴击特效伤害 +50%</td><td>+100%</td><td><span class="mark mark-none">—</span></td></tr>
 <tr><td>溅射强化</td><td>特效类</td><td>溅射特效半径 +50%，伤害 +50%</td><td>半径 +100%，伤害 +100%</td><td><span class="mark mark-none">—</span></td></tr>
@@ -250,8 +271,8 @@ tbody tr:hover td:first-child { background: var(--row-hover); }
 </tbody></table></div>
 <p>主动类提供一个按钮触发模块功能，只有一个槽位。</p>
 </section>
-<section class="card" id="section-4">
-<h2>4. 特效</h2>
+<section class="card" id="section-5">
+<h2>5. 特效</h2>
 <p>特效是子弹有概率携带的效果，每个武器根据自身词条决定触发哪些效果。子弹在诞生时就计算是否有特效，命中后触发所有效果，而不是每个效果单独判断。</p>
 <div class="table-wrap"><table><thead><tr><th>特效</th><th>效果</th><th>触发方式</th></tr></thead><tbody>
 <tr><td>暴击特效</td><td>额外造成 1 倍暴击伤害</td><td>本体</td></tr>
@@ -261,35 +282,36 @@ tbody tr:hover td:first-child { background: var(--row-hover); }
 <tr><td>燃烧特效</td><td>造成燃烧效果</td><td>本体、溅射、分裂</td></tr>
 </tbody></table></div>
 </section>
-<section class="card" id="section-5">
-<h2>5. 小怪</h2>
-<p class="empty">暂无内容</p>
-</section>
 <section class="card" id="section-6">
-<h2>6. 首领</h2>
+<h2>6. 小怪</h2>
 <p class="empty">暂无内容</p>
 </section>
 <section class="card" id="section-7">
-<h2>7. 解释</h2>
+<h2>7. 首领</h2>
+<p class="empty">暂无内容</p>
+</section>
+<section class="card" id="section-8">
+<h2>8. 解释</h2>
 <div class="table-wrap"><table><thead><tr><th>术语</th><th>解释</th></tr></thead><tbody>
 <tr><td>反弹</td><td>撞到房间墙壁的反弹。</td></tr>
 <tr><td>结冰</td><td>敌人停止动作，所有动作推迟，持续 1 秒；对首领为 0.5 秒，且战斗中每过 15 秒持续时间除以 2。</td></tr>
 <tr><td>燃烧</td><td>敌人每 0.5 秒受到一次自适应伤害（初始 4），持续 3 秒（一共 6 次）。</td></tr>
+<tr><td>不可选中</td><td><span class="mark mark-todo">？</span></td></tr>
 </tbody></table></div>
 <ul>
 <li>同一种状态叠加取靠后的结束时间。</li>
 <li>激光类固定按 6 次 / 秒造成伤害。</li>
 </ul>
 </section>
-<section class="card" id="section-8">
-<h2>8. 设计风格</h2>
+<section class="card" id="section-9">
+<h2>9. 设计风格</h2>
 <ul>
 <li>少用提升攻速的设计，因为攻速能提供很高 dps 但无法支撑对等的视觉效果。</li>
 <li>少用伤害的乘法，多用加法，乘法设计叠加容易失控。</li>
 </ul>
 </section>
-<section class="card" id="section-9">
-<h2>9. 取值参考</h2>
+<section class="card" id="section-10">
+<h2>10. 取值参考</h2>
 <ul>
 <li>单局时长 30-40 分钟。</li>
 <li>层数 3。</li>
@@ -299,6 +321,39 @@ tbody tr:hover td:first-child { background: var(--row-hover); }
 <li>玩家 3-6 下致死。</li>
 <li>敌人被攻击 3 秒致死。</li>
 <li>武器机会每层 5-10 次。</li>
+</ul>
+</section>
+<section class="card" id="section-11">
+<h2>11. 操控</h2>
+<h3 id="section-12">11.1. 键盘</h3>
+<ul>
+<li>移动：WASD、方向键</li>
+<li>瞄准：自动</li>
+<li>开火、交互：J</li>
+<li>闪避：L</li>
+<li>换枪：Tab、Shift+Tab</li>
+<li>主动模块：K</li>
+<li>暂停：P、Esc</li>
+</ul>
+<h3 id="section-13">11.2. 手柄</h3>
+<ul>
+<li>移动：左摇杆、十字键</li>
+<li>瞄准：自动</li>
+<li>开火、交互：X</li>
+<li>闪避：A</li>
+<li>换枪：LB、RB</li>
+<li>主动模块：Y</li>
+<li>暂停：Start</li>
+</ul>
+<h3 id="section-14">11.3. 触屏</h3>
+<ul>
+<li>移动：左摇杆</li>
+<li>瞄准：自动</li>
+<li>开火、交互：右半屏按钮</li>
+<li>闪避：右半屏按钮</li>
+<li>换枪：右半屏按钮</li>
+<li>主动模块：右半屏按钮</li>
+<li>暂停：右上角按钮</li>
 </ul>
 </section>
 
