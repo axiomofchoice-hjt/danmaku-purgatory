@@ -25,7 +25,7 @@ import type {
  * `systems/` and `render/` modules. This class only owns the canvas lifecycle,
  * the frame loop and the input/HUD entry points used by React.
  */
-export class ShooterGame {
+export class DanmakuPurgatoryGame {
   private world: GameWorld;
 
   private resizeObserver: ResizeObserver;

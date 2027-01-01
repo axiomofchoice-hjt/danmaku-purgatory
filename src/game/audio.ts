@@ -34,7 +34,7 @@ type SoundName =
   | 'bossAttack'
   | 'bossDown';
 
-const STORAGE_KEY = 'shooter-muted';
+const STORAGE_KEY = 'danmaku-purgatory-muted';
 
 export class SoundFX {
   muted = false;

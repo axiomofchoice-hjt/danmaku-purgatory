@@ -4,7 +4,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { ShooterGame } from './game/Game';
+import { DanmakuPurgatoryGame } from './game/Game';
 import { createGamepadPoller, PAD_BUTTON } from './game/gamepad';
 import {
   TEST_ENEMY_KINDS,
@@ -68,7 +68,7 @@ function detectTouchDevice() {
 
 export default function App() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const gameRef = useRef<ShooterGame | null>(null);
+  const gameRef = useRef<DanmakuPurgatoryGame | null>(null);
   const phaseRef = useRef<Phase>('menu');
   // One poller for the whole session so button edges survive re-renders.
   const [gamepad] = useState(createGamepadPoller);
@@ -128,7 +128,7 @@ export default function App() {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const game = new ShooterGame(canvas, {
+    const game = new DanmakuPurgatoryGame(canvas, {
       onHud: setHud,
       onGameOver: (nextStats, won) => {
         setStats(nextStats);

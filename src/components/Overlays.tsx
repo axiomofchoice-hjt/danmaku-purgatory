@@ -58,7 +58,7 @@ export function StartScreen({
         <div className="menu-topline">
           <span className="eyebrow">
             <i className="status-dot" />
-            SHOOTER / PROTOTYPE 01
+            弹幕炼狱 / PROTOTYPE 01
           </span>
           <div className="menu-topline-right">
             <span className="build-tag">CANVAS 2D · 双端适配</span>
@@ -81,7 +81,7 @@ export function StartScreen({
         <div className="menu-content">
           <section className="hero-copy">
             <p className="hero-kicker">地牢 · 房间推进</p>
-            <h1 className="menu-title">SHOOTER</h1>
+            <h1 className="menu-title">弹幕炼狱</h1>
             <p className="hero-lead">
               禁区信号失控。从起始房出发，清空三个战斗房，走到最右侧的传送门上按开火 /
               交互键继续下潜；也可以直接进入 BOSS 房单挑压制核心。

@@ -43,7 +43,7 @@
 | 数字 / 标签 | `"SFMono-Regular", "Cascadia Mono", "Roboto Mono", ui-monospace, Menlo, Consolas, monospace` | 等宽、补零、单位对齐 |
 
 - 不加载外部字体；全部使用系统字体栈，离线可用。
-- 标题 `SHOOTER` 使用窄体 + `letter-spacing: -0.045em` + `line-height: 0.82`，制造压缩的工业感。
+- 标题 `弹幕炼狱` 使用窄体 + `letter-spacing: -0.045em` + `line-height: 0.82`，制造压缩的工业感。
 - 标签（HULL / SCORE / FLOOR）全大写、7~9px、`letter-spacing: 0.16~0.3em`，作为「仪表丝印」。
 - 中文按钮字重 600~650，字距 0.09~0.1em；英文副标题用 mono、8px、字距 0.18em。
 - 数字统一 `font-variant-numeric: tabular-nums`，避免血量 / 帧率跳动时宽度变化。
@@ -52,7 +52,7 @@
 
 | 层级 | 字号 | 例子 |
 | --- | --- | --- |
-| 主标题 | `clamp(58px, 7.8vw, 104px)` | 主界面 SHOOTER |
+| 主标题 | `clamp(58px, 7.8vw, 104px)` | 主界面 弹幕炼狱 |
 | 弹层标题 | `clamp(38px, 7vw, 52px)` | 暂停 / 结算 / 设置 |
 | 区块标题 | 13~15px | 按钮主文案、操作卡标题 |
 | 正文 | 12~13px | 说明、结算文案 |

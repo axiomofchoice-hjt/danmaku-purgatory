@@ -1,4 +1,4 @@
-# shooter
+# 弹幕炼狱
 
 > 🚧 **开发中，尚不完善。**
 > 这是一个还在迭代中的原型，玩法、数值、手感和界面都会随时调整；部分内容尚未开放或只是占位（例如主武器还在持续追加），进度也还没有存档。当前版本仅供试玩，不代表最终形态。
@@ -18,7 +18,7 @@ npm run dev
 
 推送到 `main` 会触发 GitHub Actions（[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)）：`npm ci` → `npm run build`，然后把 `dist/` 发布到 `gh-pages` 分支。也可以在仓库的 Actions 页面手动 Run workflow。
 
-首次使用需在仓库 Settings → Pages 里把 Source 设为 `Deploy from a branch`，分支选 `gh-pages`、目录选 `/ (root)`，之后访问 `https://<user>.github.io/shooter/`。
+首次使用需在仓库 Settings → Pages 里把 Source 设为 `Deploy from a branch`，分支选 `gh-pages`、目录选 `/ (root)`，之后访问 `https://<user>.github.io/danmaku-purgatory/`。
 
 构建产物用相对路径（`vite.config.ts` 里的 `base: './'`），同一份 `dist` 放在域名根目录或 `/<repo>/` 子路径下都能直接打开。
 
@@ -117,7 +117,7 @@ npm run dev
 src/
   App.tsx                 # 页面状态、输入与流程编排
   game/
-    Game.ts               # ShooterGame 门面：画布生命周期、主循环、输入入口
+    Game.ts               # DanmakuPurgatoryGame 门面：画布生命周期、主循环、输入入口
     armors.ts             # 装甲槽、护盾、光环与闪烁数值
     modules.ts            # 模块选择与被动加成（特效等）
     core/
