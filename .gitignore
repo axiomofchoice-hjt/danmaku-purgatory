@@ -15,3 +15,5 @@ dist-ssr/
 
 # editor / os
 .DS_Store
+
+scratch/
