@@ -46,7 +46,7 @@ function splitRow(line) {
 
 // ---- 参考 DPS ----
 // 生成页面时按武器表的伤害、攻速、弹丸数、特效和特效概率计算。
-// 只计暴击、溅射、燃烧；燃烧假设无限持续。相关数值从 design.md 第 4 / 7 节的表格读取。
+// 只计暴击、溅射、燃烧；燃烧假设无限持续。相关数值从 design.md 第 4 / 9 节的表格读取。
 function findTableRow(firstCell) {
   for (const line of lines) {
     if (!line.trim().startsWith('|')) continue;
